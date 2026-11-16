@@ -819,14 +819,14 @@
           "shared_id": "atlassian-api-token"
         }
       ],
-      "version": "1.4.2"
+      "version": "1.4.3"
     },
     {
       "id": "confluence",
       "name": "Confluence Cloud",
       "type": "native",
       "category": "productivity",
-      "description": "Confluence Cloud wiki (15 tools): CQL search, CRUD for pages and blogposts, readable Live Docs, comments, labels, spaces. Safe updates via expected_version. Shares Atlassian credentials with Jira.",
+      "description": "Confluence Cloud wiki (16 tools): CQL search, CRUD for pages and blogposts, readable Live Docs and embedded content, long pages in parts, page addresses and short links as page_id, optional write rules per installation, comments, labels, spaces. Shares Atlassian credentials with Jira.",
       "credentials_required": [
         {
           "key": "atlassian_email",
@@ -844,7 +844,7 @@
           "shared_id": "atlassian-api-token"
         }
       ],
-      "version": "1.9.0"
+      "version": "1.10.0"
     },
     {
       "id": "stripe",

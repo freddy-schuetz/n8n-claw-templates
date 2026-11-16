@@ -1,11 +1,11 @@
 {
   "id": "confluence",
   "name": "Confluence Cloud",
-  "version": "1.9.0",
-  "updated": "2026-09-18",
+  "version": "1.10.0",
+  "updated": "2026-11-16",
   "type": "native",
   "category": "productivity",
-  "description": "Confluence Cloud wiki (16 tools): CQL search, CRUD for pages and blogposts, readable Live Docs, comments, labels, spaces. Safe updates via expected_version. Shares Atlassian credentials with Jira.",
+  "description": "Confluence Cloud wiki (16 tools): CQL search, CRUD for pages and blogposts, readable Live Docs and embedded content, long pages in parts, page addresses and short links as page_id, optional write rules per installation, comments, labels, spaces. Shares Atlassian credentials with Jira.",
   "credentials_required": [
     {
       "key": "atlassian_email",
@@ -29,7 +29,7 @@
   "tools": [
     {
       "name": "list_spaces",
-      "description": "List all Confluence spaces (id, key, name, type)"
+      "description": "List Confluence spaces. Reads the complete space list (no cap at 100); the first line says whether it is complete. Default: team spaces only. Personal spaces only with type personal plus query (at least 3 characters of a name). Parameters: type (optional), query (optional)."
     },
     {
       "name": "list_pages_in_space",
@@ -41,7 +41,7 @@
     },
     {
       "name": "get_page",
-      "description": "Fetch a page or blogpost by id, with body, version and space. Blogposts are detected automatically. Live Docs are returned as readable text. The Version number shown can be passed to update_page as expected_version for a safe edit. Parameters: page_id (required), content_type (optional: page or blogpost). Set format=storage to get the raw markup instead of readable text, which is what you need before editing a page."
+      "description": "Fetch a page or blogpost by id, with body, version and space. Blogposts are detected automatically. Live Docs are returned as readable text. The Version number shown can be passed to update_page as expected_version for a safe edit. Parameters: page_id (required), content_type (optional: page or blogpost). Set format=storage to get the raw markup instead of readable text, which is what you need before editing a page. page_id may also be a full page address or a short link with /wiki/x/. Long pages come in parts: the first line says GEKUERZT and names the next call; pass part 2, 3 or last to read on."
     },
     {
       "name": "get_page_by_title",
@@ -91,6 +91,10 @@
       "name": "replace_in_page",
       "description": "Replace one exact snippet of a page without rewriting it (move a row, change a sentence, remove a block); version and structure guards"
     }
+  ],
+  "notes": [
+    "Since 1.10.0 new and changed tool messages are in German (umlauts written as ae, oe, ue). The first line says GEKUERZT when get_page shows only part of a page and GEKAPPT when a list is capped, otherwise vollstaendig.",
+    "Optional write rules per installation: a template_credentials row with template_id confluence and cred_key schreibregeln holding JSON, for example {\"persoenliche_bereiche\": \"sperren\", \"loeschen\": \"aus\", \"geschuetzte_seiten\": {\"<page id>\": [\"append_to_page\"]}}. Without the row nothing is restricted. A row that cannot be read blocks every write tool; reading keeps working."
   ],
   "author": "freddy-schuetz",
   "license": "MIT",
