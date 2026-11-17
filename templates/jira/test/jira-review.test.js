@@ -39,13 +39,13 @@ async function lauf(input, opts = {}) {
     if (url.endsWith('/field')) return opts.felder === null ? (() => { throw new Error('keine Feldliste'); })() : (opts.felder || FELDER);
     if (url.includes('/user/search')) {
       const q = decodeURIComponent(url.split('query=')[1] || '').split('&')[0];
-      if (/sophie/i.test(q)) return [{ accountId: '557058:aaaa', displayName: 'Sophie Strasser', emailAddress: 's.strasser@x.at' }];
+      if (/sophie/i.test(q)) return [{ accountId: '557058:aaaa', displayName: 'Sophie Musterfrau', emailAddress: 's.musterfrau@x.at' }];
       if (/maximilian/i.test(q)) return [{ accountId: '557058:bbbb', displayName: 'Maximilian-Alexander Huber' }];
       return [];
     }
     if (url.includes('/editmeta')) return EDITMETA;
     if (url.includes('/search')) return { issues: opts.issues || [], total: (opts.issues || []).length };
-    if (m === 'GET' && /\/issue\/[^/]+\?/.test(url)) return { key: 'OM-1', fields: Object.assign({ summary: 'S', status: { name: 'Offen' }, issuetype: { name: 'Task' } }, opts.fields || {}) };
+    if (m === 'GET' && /\/issue\/[^/]+\?/.test(url)) return { key: 'QZ-1', fields: Object.assign({ summary: 'S', status: { name: 'Offen' }, issuetype: { name: 'Task' } }, opts.fields || {}) };
     if (m === 'PUT') {
       const key = decodeURIComponent(url.split('/issue/')[1] || '');
       const st = (opts.putStatus || {})[key];
@@ -71,7 +71,7 @@ async function fall(name, fn) {
 
 (async () => {
   await fall('Umlaut: "Massnahme" trifft das Feld "Maßnahme"', async () => {
-    const r = await lauf({ action: 'get_issue', caller: 'web:florian', key: 'OM-1', fields: 'Massnahme' },
+    const r = await lauf({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1', fields: 'Massnahme' },
       { fields: { customfield_10098: [{ value: 'Meta' }] } });
     assert.ok(!r.json.error, r.json.error);
     assert.match(r.json.result, /Maßnahme: Meta/);
@@ -79,27 +79,27 @@ async function fall(name, fn) {
   });
 
   await fall('JQL: Feldname in Anfuehrungszeichen wird ersetzt', async () => {
-    const r = await lauf({ action: 'search_issues', caller: 'web:florian', jql: '"Maßnahme" = "Adform"' });
+    const r = await lauf({ action: 'search_issues', caller: 'web:kai', jql: '"Maßnahme" = "Adform"' });
     const u = gets(r.log).find(x => /\/rest\/api\/3\/search/.test(x));
     assert.match(decodeURIComponent(u), /cf\[10098\] = "Adform"/);
   });
 
   await fall('JQL: derselbe Text als Suchwert bleibt unangetastet', async () => {
-    const r = await lauf({ action: 'search_issues', caller: 'web:florian', jql: 'summary ~ "Maßnahme in Arbeit"' });
+    const r = await lauf({ action: 'search_issues', caller: 'web:kai', jql: 'summary ~ "Maßnahme in Arbeit"' });
     const u = decodeURIComponent(gets(r.log).find(x => /\/rest\/api\/3\/search/.test(x)));
     assert.match(u, /summary ~ "Maßnahme in Arbeit"/);
     assert.doesNotMatch(u, /cf\[/);
   });
 
   await fall('JQL: currentUser() in einem Suchwert wird nicht ersetzt', async () => {
-    const r = await lauf({ action: 'search_issues', caller: 'web:florian', caller_name: 'Sophie Strasser', jql: 'summary ~ "currentUser() Doku" AND assignee = currentUser()' });
+    const r = await lauf({ action: 'search_issues', caller: 'web:kai', caller_name: 'Sophie Musterfrau', jql: 'summary ~ "currentUser() Doku" AND assignee = currentUser()' });
     const u = decodeURIComponent(gets(r.log).find(x => /\/rest\/api\/3\/search/.test(x)));
     assert.match(u, /summary ~ "currentUser\(\) Doku"/);
     assert.match(u, /assignee = "557058:aaaa"/);
   });
 
   await fall('lange Feldwerte werden gekuerzt', async () => {
-    const r = await lauf({ action: 'get_issue', caller: 'web:florian', key: 'OM-1', fields: 'Maßnahme' },
+    const r = await lauf({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1', fields: 'Maßnahme' },
       { fields: { customfield_10098: lang(2000), description: { type: 'doc', content: [] } } });
     const zeile = r.json.result.split('\n').find(l => l.trim().startsWith('Maßnahme:')) || '';
     assert.ok(zeile.length < 400, 'Zeilenlaenge ' + zeile.length);
@@ -107,57 +107,57 @@ async function fall(name, fn) {
   });
 
   await fall('Zahlenfeld bleibt eine Zahl', async () => {
-    const r = await lauf({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', custom_fields: JSON.stringify({ Budget: 1500 }) });
+    const r = await lauf({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', custom_fields: JSON.stringify({ Budget: 1500 }) });
     assert.equal(puts(r.log)[0].fields.customfield_10030, 1500);
   });
 
   await fall('null leert ein Listenfeld', async () => {
-    const r = await lauf({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', custom_fields: JSON.stringify({ 'Maßnahme': null }) });
+    const r = await lauf({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', custom_fields: JSON.stringify({ 'Maßnahme': null }) });
     assert.equal(puts(r.log)[0].fields.customfield_10098, null);
   });
 
   await fall('Mehrfach-Update: 404 bricht die uebrigen nicht ab', async () => {
-    const r = await lauf({ action: 'update_issue', caller: 'web:florian', keys: 'OM-1,OM-2,OM-3,OM-4', summary: 'Neu' },
-      { putStatus: { 'OM-1': 404, 'OM-3': 404 } });
+    const r = await lauf({ action: 'update_issue', caller: 'web:kai', keys: 'QZ-1,QZ-2,QZ-3,QZ-4', summary: 'Neu' },
+      { putStatus: { 'QZ-1': 404, 'QZ-3': 404 } });
     assert.equal(puts(r.log).length, 4, 'alle vier versucht');
     assert.match(r.json.result || r.json.error, /2 of 4/);
     assert.doesNotMatch(r.json.result || r.json.error, /abgebrochen/);
   });
 
   await fall('Mehrfach-Update: zweimal derselbe echte Fehler bricht ab', async () => {
-    const r = await lauf({ action: 'update_issue', caller: 'web:florian', keys: 'OM-1,OM-2,OM-3', summary: 'Neu' },
-      { putStatus: { 'OM-1': 400, 'OM-2': 400 } });
+    const r = await lauf({ action: 'update_issue', caller: 'web:kai', keys: 'QZ-1,QZ-2,QZ-3', summary: 'Neu' },
+      { putStatus: { 'QZ-1': 400, 'QZ-2': 400 } });
     assert.match(r.json.result || r.json.error, /abgebrochen, gleicher Fehler zweimal/);
     assert.equal(puts(r.log).length, 2, 'nach dem zweiten Fehler Schluss');
   });
 
   await fall('Mehrfach-Update: Erfolg dazwischen setzt den Zaehler zurueck', async () => {
-    const r = await lauf({ action: 'update_issue', caller: 'web:florian', keys: 'OM-1,OM-2,OM-3', summary: 'Neu' },
-      { putStatus: { 'OM-1': 400, 'OM-3': 400 } });
+    const r = await lauf({ action: 'update_issue', caller: 'web:kai', keys: 'QZ-1,QZ-2,QZ-3', summary: 'Neu' },
+      { putStatus: { 'QZ-1': 400, 'QZ-3': 400 } });
     assert.equal(puts(r.log).length, 3, 'alle drei versucht');
     assert.doesNotMatch(r.json.result || r.json.error, /abgebrochen/);
   });
 
   await fall('Jira-Spezialwert *navigable geht durch', async () => {
-    const r = await lauf({ action: 'get_issue', caller: 'web:florian', key: 'OM-1', fields: '*navigable' });
+    const r = await lauf({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1', fields: '*navigable' });
     assert.ok(!r.json.error, r.json.error);
     assert.ok(gets(r.log).some(u => u.includes('*navigable')));
   });
 
   await fall('Name ohne Leerzeichen gilt nicht als accountId', async () => {
-    const r = await lauf({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', assignee: 'Maximilian-Alexander' });
+    const r = await lauf({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', assignee: 'Maximilian-Alexander' });
     assert.ok(r.log.some(x => x.url.includes('/user/search')), 'Nutzersuche gelaufen');
     // Seit 1.4.0 (10.09.2026) wird ein unscharfer Einzeltreffer nicht mehr still
-    // uebernommen ("me" wurde Martina Rechner-Meilinger): der Kandidat wird genannt,
+    // uebernommen ("me" wurde Martina Szenen-Meister): der Kandidat wird genannt,
     // die Zuweisung braucht den vollen Namen.
     assert.equal(puts(r.log).length, 0, 'kein PUT ohne exakten Treffer');
     assert.match(r.json.error, /Meinst du Maximilian-Alexander Huber/);
-    const r2 = await lauf({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', assignee: 'Maximilian-Alexander Huber' });
+    const r2 = await lauf({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', assignee: 'Maximilian-Alexander Huber' });
     assert.equal(puts(r2.log)[0].fields.assignee.accountId, '557058:bbbb');
   });
 
   await fall('ohne fields kommen Custom-Felder mit Wert automatisch mit', async () => {
-    const r = await lauf({ action: 'get_issue', caller: 'web:florian', key: 'OM-1' },
+    const r = await lauf({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1' },
       { fields: { customfield_10098: [{ value: 'Meta' }] } });
     assert.ok(!r.json.error, r.json.error);
     assert.ok(gets(r.log).some(u => u.includes('*navigable')), 'Standardabruf fragt *navigable mit ab');

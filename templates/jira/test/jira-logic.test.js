@@ -26,13 +26,13 @@ const FIELDS = [
   { id: 'customfield_10015', name: 'Startdatum', custom: true, schema: { type: 'date', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:datepicker', customId: 10015 } },
   { id: 'customfield_10050', name: 'Verantwortlich', custom: true, schema: { type: 'user', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:userpicker', customId: 10050 } }
 ];
-const SOPHIE = { accountId: '712020:0f6a-sophie', displayName: 'Sophie Strasser', emailAddress: 'sophie.strasser@example.com', accountType: 'atlassian' };
+const SOPHIE = { accountId: '712020:0f6a-sophie', displayName: 'Sophie Musterfrau', emailAddress: 'sophie.musterfrau@example.com', accountType: 'atlassian' };
 const MICHAEL_A = { accountId: '712020:aaaa-michael-a', displayName: 'Michael Ammer', emailAddress: 'michael.ammer@example.com', accountType: 'atlassian' };
-const MICHAEL_B = { accountId: '712020:bbbb-michael-b', displayName: 'Michael Berger', emailAddress: 'michael.berger@example.com', accountType: 'atlassian' };
+const MICHAEL_B = { accountId: '712020:bbbb-michael-b', displayName: 'Michael Vorhang', emailAddress: 'michael.vorhang@example.com', accountType: 'atlassian' };
 
 function issueOM1(withDue) {
   return {
-    key: 'OM-1',
+    key: 'QZ-1',
     fields: {
       summary: 'Kampagne Herbst',
       status: { name: 'In Progress' },
@@ -85,26 +85,26 @@ function makeHelpers(opts) {
     if (url.startsWith(API + '/user/search?')) {
       if (dec.includes('query=Sophie')) return [SOPHIE];
       if (dec.includes('query=Michael')) return [MICHAEL_A, MICHAEL_B];
-      if (dec.includes('query=sophie.strasser@example.com')) return [SOPHIE];
+      if (dec.includes('query=sophie.musterfrau@example.com')) return [SOPHIE];
       return [];
     }
-    if (url.startsWith(API + '/issue/OM-1?fields=')) return issueOM1(opts.withDue);
-    if (/\/issue\/OM-\d+\/editmeta$/.test(url)) return EDITMETA;
+    if (url.startsWith(API + '/issue/QZ-1?fields=')) return issueOM1(opts.withDue);
+    if (/\/issue\/QZ-\d+\/editmeta$/.test(url)) return EDITMETA;
     if (url.startsWith(API + '/search/jql?')) {
-      return { issues: [issueOM1(true), { key: 'OM-2', fields: { summary: 'Zweites Ticket', status: { name: 'To Do' }, issuetype: { name: 'Task' }, assignee: null, customfield_10098: null } }] };
+      return { issues: [issueOM1(true), { key: 'QZ-2', fields: { summary: 'Zweites Ticket', status: { name: 'To Do' }, issuetype: { name: 'Task' }, assignee: null, customfield_10098: null } }] };
     }
-    if (method === 'PUT' && /\/issue\/OM-\d+$/.test(url)) {
+    if (method === 'PUT' && /\/issue\/QZ-\d+$/.test(url)) {
       const key = url.split('/').pop();
       if (opts.putFail && opts.putFail(key)) {
         return { statusCode: 400, body: { errorMessages: [], errors: { customfield_10098: 'Field cannot be set. It is not on the appropriate screen, or unknown.' } } };
       }
       return { statusCode: 204, body: '' };
     }
-    if (method === 'POST' && url === API + '/issue') return { statusCode: 201, body: { id: '10001', key: 'OM-9' } };
-    if (url.startsWith(API + '/issue/createmeta/OM/issuetypes/1')) {
+    if (method === 'POST' && url === API + '/issue') return { statusCode: 201, body: { id: '10001', key: 'QZ-9' } };
+    if (url.startsWith(API + '/issue/createmeta/QZ/issuetypes/1')) {
       return { fields: [{ fieldId: 'customfield_10098', name: 'Maßnahme', required: false, schema: { type: 'array', items: 'option' } }, { fieldId: 'duedate', name: 'Fälligkeitsdatum', schema: { type: 'date' } }] };
     }
-    if (url.startsWith(API + '/issue/createmeta/OM/issuetypes')) return { issueTypes: [{ id: '1', name: 'Task' }] };
+    if (url.startsWith(API + '/issue/createmeta/QZ/issuetypes')) return { issueTypes: [{ id: '1', name: 'Task' }] };
     throw new Error('unmocked request: ' + method + ' ' + url);
   }
   return { helpers: { httpRequest }, log };
@@ -129,117 +129,117 @@ function assertIncludes(hay, needle, what) {
 }
 
 test('list_fields listet Name | Id | Typ', async () => {
-  const { json } = await run({ action: 'list_fields', caller: 'web:florian' });
+  const { json } = await run({ action: 'list_fields', caller: 'web:kai' });
   assert(json.result, 'expected result, got ' + JSON.stringify(json));
   assertIncludes(json.result, 'Maßnahme | customfield_10098 | array<option> (multiselect)');
   assertIncludes(json.result, 'Fälligkeitsdatum | duedate | date');
 });
 
 test('list_fields mit filter zeigt nur Treffer', async () => {
-  const { json } = await run({ action: 'list_fields', caller: 'web:florian', filter: 'maß' });
+  const { json } = await run({ action: 'list_fields', caller: 'web:kai', filter: 'maß' });
   assertIncludes(json.result, 'Maßnahme | customfield_10098');
   assert(!json.result.includes('Startdatum'), 'filter should hide Startdatum');
 });
 
 test('get_issue mit fields "Maßnahme" zeigt "Maßnahme: Meta" und fragt customfield_10098 ab', async () => {
-  const { json, log } = await run({ action: 'get_issue', caller: 'web:florian', key: 'OM-1', fields: 'Maßnahme' });
+  const { json, log } = await run({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1', fields: 'Maßnahme' });
   assert(json.result, 'expected result, got ' + JSON.stringify(json));
   assertIncludes(json.result, 'Maßnahme: Meta');
-  const req = log.find(r => r.url.startsWith(API + '/issue/OM-1?fields='));
+  const req = log.find(r => r.url.startsWith(API + '/issue/QZ-1?fields='));
   assertIncludes(req.url, 'customfield_10098', 'request url');
   assertIncludes(req.url, 'summary', 'request url keeps base fields');
 });
 
 test('get_issue: angefragtes Feld ohne Wert zeigt "(kein Wert)"', async () => {
-  const { json } = await run({ action: 'get_issue', caller: 'web:florian', key: 'OM-1', fields: 'Startdatum, Fälligkeitsdatum' });
+  const { json } = await run({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1', fields: 'Startdatum, Fälligkeitsdatum' });
   assertIncludes(json.result, 'Startdatum: (kein Wert)');
   assertIncludes(json.result, 'Fälligkeitsdatum: (kein Wert)');
   assertIncludes(json.result, 'Maßnahme: Meta');
 });
 
 test('get_issue ohne fields zeigt Custom-Felder mit Wert und Due', async () => {
-  const { json, log } = await run({ action: 'get_issue', caller: 'web:florian', key: 'OM-1' }, { withDue: true });
+  const { json, log } = await run({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1' }, { withDue: true });
   assertIncludes(json.result, 'Maßnahme: Meta');
   assertIncludes(json.result, 'Due: 2026-09-30');
   assert(!json.result.includes('Startdatum'), 'unrequested empty field must not appear');
-  const req = log.find(r => r.url.startsWith(API + '/issue/OM-1?fields='));
+  const req = log.find(r => r.url.startsWith(API + '/issue/QZ-1?fields='));
   assert(!req.url.includes('*all'), 'default request must not use *all');
 });
 
 test('get_issue mit fields *all', async () => {
-  const { json, log } = await run({ action: 'get_issue', caller: 'web:florian', key: 'OM-1', fields: '*all' });
-  const req = log.find(r => r.url.startsWith(API + '/issue/OM-1?fields='));
+  const { json, log } = await run({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1', fields: '*all' });
+  const req = log.find(r => r.url.startsWith(API + '/issue/QZ-1?fields='));
   assertIncludes(req.url, 'fields=*all', 'request url');
   assertIncludes(json.result, 'Maßnahme: Meta');
 });
 
 test('get_issue mit unbekanntem Feld -> Fehlertext mit list_fields', async () => {
-  const { json } = await run({ action: 'get_issue', caller: 'web:florian', key: 'OM-1', fields: 'Gibtsnicht' });
+  const { json } = await run({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1', fields: 'Gibtsnicht' });
   assert(json.error, 'expected error, got ' + JSON.stringify(json));
   assertIncludes(json.error, 'Gibtsnicht');
   assertIncludes(json.error, 'list_fields');
 });
 
 test('update_issue duedate + custom_fields Klarname -> PUT-Body', async () => {
-  const { json, log } = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', duedate: '2026-09-30', custom_fields: { 'Maßnahme': 'Meta' } });
+  const { json, log } = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', duedate: '2026-09-30', custom_fields: { 'Maßnahme': 'Meta' } });
   assert(json.result, 'expected result, got ' + JSON.stringify(json));
   const bodies = putBodies(log);
   assert(bodies.length === 1, 'one PUT expected, got ' + bodies.length);
   assert(bodies[0].fields.duedate === '2026-09-30', 'duedate missing: ' + JSON.stringify(bodies[0]));
   assert(JSON.stringify(bodies[0].fields.customfield_10098) === JSON.stringify([{ value: 'Meta' }]), 'customfield_10098 shape: ' + JSON.stringify(bodies[0].fields.customfield_10098));
-  assert(log.some(r => r.url.endsWith('/issue/OM-1/editmeta')), 'editmeta should be loaded');
+  assert(log.some(r => r.url.endsWith('/issue/QZ-1/editmeta')), 'editmeta should be loaded');
 });
 
 test('update_issue custom_fields als JSON-String und Alias due_date', async () => {
-  const { log } = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', due_date: '2026-10-01', custom_fields: '{"customfield_10098": ["Meta", "Adform"]}' });
+  const { log } = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', due_date: '2026-10-01', custom_fields: '{"customfield_10098": ["Meta", "Adform"]}' });
   const b = putBodies(log)[0];
   assert(b.fields.duedate === '2026-10-01', 'due_date alias');
   assert(JSON.stringify(b.fields.customfield_10098) === JSON.stringify([{ value: 'Meta' }, { value: 'Adform' }]), 'list shape: ' + JSON.stringify(b.fields.customfield_10098));
 });
 
 test('update_issue duedate im falschen Format -> Fehlertext', async () => {
-  const { json, log } = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', duedate: '30.09.2026' });
+  const { json, log } = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', duedate: '30.09.2026' });
   assert(json.error, 'expected error');
   assertIncludes(json.error, 'JJJJ-MM-TT');
   assert(putBodies(log).length === 0, 'no PUT on invalid date');
 });
 
-test('update_issue assignee "Sophie Strasser" -> accountId', async () => {
-  const { json, log } = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', assignee: 'Sophie Strasser' });
+test('update_issue assignee "Sophie Musterfrau" -> accountId', async () => {
+  const { json, log } = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', assignee: 'Sophie Musterfrau' });
   assert(json.result, 'expected result, got ' + JSON.stringify(json));
   const b = putBodies(log)[0];
   assert(b.fields.assignee && b.fields.assignee.accountId === SOPHIE.accountId, 'assignee: ' + JSON.stringify(b.fields.assignee));
 });
 
 test('update_issue assignee accountId geht direkt durch', async () => {
-  const { log } = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', assignee: '712020:0f6a-sophie' });
+  const { log } = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', assignee: '712020:0f6a-sophie' });
   assert(!log.some(r => r.url.includes('/user/search')), 'no user search for accountId');
   assert(putBodies(log)[0].fields.assignee.accountId === '712020:0f6a-sophie', 'accountId passthrough');
 });
 
 test('update_issue assignee "Michael" -> Kandidatenliste', async () => {
-  const { json, log } = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', assignee: 'Michael' });
+  const { json, log } = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', assignee: 'Michael' });
   assert(json.error, 'expected error, got ' + JSON.stringify(json));
   assertIncludes(json.error, 'Michael Ammer (michael.ammer@example.com)');
-  assertIncludes(json.error, 'Michael Berger (michael.berger@example.com)');
+  assertIncludes(json.error, 'Michael Vorhang (michael.vorhang@example.com)');
   assert(putBodies(log).length === 0, 'no PUT on ambiguous assignee');
 });
 
 test('update_issue assignee unbekannt -> Fehlertext', async () => {
-  const { json } = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', assignee: 'Niemand Bekanntes' });
+  const { json } = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', assignee: 'Niemand Bekanntes' });
   assert(json.error, 'expected error');
   assertIncludes(json.error, 'list_users');
 });
 
 test('update_issue leerer assignee aendert nichts, "none" entfernt', async () => {
-  const r1 = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', summary: 'Neu', assignee: '' });
+  const r1 = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', summary: 'Neu', assignee: '' });
   assert(!('assignee' in putBodies(r1.log)[0].fields), 'empty assignee must not unassign');
-  const r2 = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', assignee: 'none' });
+  const r2 = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', assignee: 'none' });
   assert(putBodies(r2.log)[0].fields.assignee === null, '"none" should unassign');
 });
 
 test('update_issue keys: Abbruch nach zweimal gleichem Fehler', async () => {
-  const { json, log } = await run({ action: 'update_issue', caller: 'web:florian', keys: 'OM-1, OM-2, OM-3, OM-4', custom_fields: { 'Maßnahme': 'Meta' } }, { putFail: () => true });
+  const { json, log } = await run({ action: 'update_issue', caller: 'web:kai', keys: 'QZ-1, QZ-2, QZ-3, QZ-4', custom_fields: { 'Maßnahme': 'Meta' } }, { putFail: () => true });
   assert(json.error, 'expected error, got ' + JSON.stringify(json));
   assertIncludes(json.error, 'abgebrochen, gleicher Fehler zweimal');
   assertIncludes(json.error, 'customfield_10098: Field cannot be set');
@@ -248,17 +248,17 @@ test('update_issue keys: Abbruch nach zweimal gleichem Fehler', async () => {
 });
 
 test('update_issue keys: Teilerfolg wird je Key gemeldet', async () => {
-  const { json, log } = await run({ action: 'update_issue', caller: 'web:florian', keys: ['OM-1', 'OM-2', 'OM-3'], summary: 'Neu' }, { putFail: k => k === 'OM-2' });
+  const { json, log } = await run({ action: 'update_issue', caller: 'web:kai', keys: ['QZ-1', 'QZ-2', 'QZ-3'], summary: 'Neu' }, { putFail: k => k === 'QZ-2' });
   assert(json.result, 'expected result, got ' + JSON.stringify(json));
   assertIncludes(json.result, '2 of 3 issues updated');
-  assertIncludes(json.result, 'OM-1: aktualisiert');
-  assertIncludes(json.result, 'OM-2: Fehler HTTP 400');
-  assertIncludes(json.result, 'OM-3: aktualisiert');
+  assertIncludes(json.result, 'QZ-1: aktualisiert');
+  assertIncludes(json.result, 'QZ-2: Fehler HTTP 400');
+  assertIncludes(json.result, 'QZ-3: aktualisiert');
   assert(putBodies(log).length === 3, 'three PUTs');
 });
 
 test('search_issues mit currentUser() und caller_name -> accountId im JQL', async () => {
-  const { json, log } = await run({ action: 'search_issues', caller: 'web:sophie', caller_name: 'Sophie Strasser', jql: 'assignee = currentUser() AND status != Done' });
+  const { json, log } = await run({ action: 'search_issues', caller: 'web:oskar', caller_name: 'Sophie Musterfrau', jql: 'assignee = currentUser() AND status != Done' });
   assert(json.result, 'expected result, got ' + JSON.stringify(json));
   const req = log.find(r => r.url.startsWith(API + '/search/jql?'));
   const dec = decodeURIComponent(req.url);
@@ -267,20 +267,20 @@ test('search_issues mit currentUser() und caller_name -> accountId im JQL', asyn
 });
 
 test('search_issues mit currentUser() ohne caller_name -> Hinweistext', async () => {
-  const { json, log } = await run({ action: 'search_issues', caller: 'web:florian', jql: 'assignee = currentUser()' });
+  const { json, log } = await run({ action: 'search_issues', caller: 'web:kai', jql: 'assignee = currentUser()' });
   assert(json.error, 'expected error');
   assertIncludes(json.error, 'Fuer currentUser() brauche ich den Jira-Nutzer der fragenden Person; nutze list_users mit der Mailadresse und setze die accountId ein.');
   assert(!log.some(r => r.url.startsWith(API + '/search/jql?')), 'no search without resolution');
 });
 
 test('search_issues mit currentUser() und mehrdeutigem caller_name -> Hinweistext', async () => {
-  const { json } = await run({ action: 'search_issues', caller: 'web:michael', caller_name: 'Michael', jql: 'reporter = currentUser()' });
+  const { json } = await run({ action: 'search_issues', caller: 'web:ute', caller_name: 'Michael', jql: 'reporter = currentUser()' });
   assert(json.error, 'expected error');
   assertIncludes(json.error, 'Fuer currentUser() brauche ich');
 });
 
 test('search_issues: "Maßnahme" ~ "Adform" wird zu cf[10098]', async () => {
-  const { log } = await run({ action: 'search_issues', caller: 'web:florian', jql: 'project = OM AND "Maßnahme" ~ "Adform" ORDER BY created DESC' });
+  const { log } = await run({ action: 'search_issues', caller: 'web:kai', jql: 'project = QZ AND "Maßnahme" ~ "Adform" ORDER BY created DESC' });
   const req = log.find(r => r.url.startsWith(API + '/search/jql?'));
   const dec = decodeURIComponent(req.url);
   assertIncludes(dec, 'cf[10098] ~ "Adform"', 'search url');
@@ -289,15 +289,15 @@ test('search_issues: "Maßnahme" ~ "Adform" wird zu cf[10098]', async () => {
 });
 
 test('search_issues: Standardfelder und Werte bleiben unveraendert', async () => {
-  const { log } = await run({ action: 'search_issues', caller: 'web:florian', jql: 'assignee = "Sophie Strasser" AND Startdatum >= 2026-09-01 AND summary ~ "Maßnahme"' });
+  const { log } = await run({ action: 'search_issues', caller: 'web:kai', jql: 'assignee = "Sophie Musterfrau" AND Startdatum >= 2026-09-01 AND summary ~ "Maßnahme"' });
   const dec = decodeURIComponent(log.find(r => r.url.startsWith(API + '/search/jql?')).url);
-  assertIncludes(dec, 'assignee = "Sophie Strasser"');
+  assertIncludes(dec, 'assignee = "Sophie Musterfrau"');
   assertIncludes(dec, 'cf[10015] >= 2026-09-01', 'unquoted clear name before operator');
   assertIncludes(dec, 'summary ~ "Maßnahme"', 'a value must not be rewritten');
 });
 
 test('search_issues mit fields "Maßnahme" haengt Werte je Ticket an', async () => {
-  const { json, log } = await run({ action: 'search_issues', caller: 'web:florian', jql: 'project = OM', fields: 'Maßnahme' });
+  const { json, log } = await run({ action: 'search_issues', caller: 'web:kai', jql: 'project = QZ', fields: 'Maßnahme' });
   assert(json.result, 'expected result, got ' + JSON.stringify(json));
   assertIncludes(json.result, 'Maßnahme: Meta');
   assertIncludes(json.result, 'Maßnahme: (kein Wert)');
@@ -307,15 +307,15 @@ test('search_issues mit fields "Maßnahme" haengt Werte je Ticket an', async () 
 });
 
 test('search_issues mit unbekanntem Feld -> Fehlertext', async () => {
-  const { json } = await run({ action: 'search_issues', caller: 'web:florian', jql: 'project = OM', fields: 'Nixda' });
+  const { json } = await run({ action: 'search_issues', caller: 'web:kai', jql: 'project = QZ', fields: 'Nixda' });
   assert(json.error, 'expected error');
   assertIncludes(json.error, 'list_fields');
 });
 
 test('create_issue mit duedate, Assignee per Name und custom_fields Klarname', async () => {
-  const { json, log } = await run({ action: 'create_issue', caller: 'web:florian', project: 'OM', summary: 'Neues Ticket', duedate: '2026-10-15', assignee: 'Sophie Strasser', custom_fields: { 'Maßnahme': 'Adform' } });
+  const { json, log } = await run({ action: 'create_issue', caller: 'web:kai', project: 'QZ', summary: 'Neues Ticket', duedate: '2026-10-15', assignee: 'Sophie Musterfrau', custom_fields: { 'Maßnahme': 'Adform' } });
   assert(json.result, 'expected result, got ' + JSON.stringify(json));
-  assertIncludes(json.result, 'Issue created: OM-9');
+  assertIncludes(json.result, 'Issue created: QZ-9');
   const post = log.find(r => (r.method || '').toUpperCase() === 'POST' && r.url === API + '/issue');
   const body = JSON.parse(post.body);
   assert(body.fields.duedate === '2026-10-15', 'duedate: ' + JSON.stringify(body.fields));
@@ -324,16 +324,16 @@ test('create_issue mit duedate, Assignee per Name und custom_fields Klarname', a
 });
 
 test('create_issue mit unbekanntem custom_fields-Schluessel -> Fehlertext', async () => {
-  const { json, log } = await run({ action: 'create_issue', caller: 'web:florian', project: 'OM', summary: 'X', custom_fields: { 'Unbekannt': 'Y' } });
+  const { json, log } = await run({ action: 'create_issue', caller: 'web:kai', project: 'QZ', summary: 'X', custom_fields: { 'Unbekannt': 'Y' } });
   assert(json.error, 'expected error');
   assertIncludes(json.error, 'list_fields');
   assert(!log.some(r => (r.method || '').toUpperCase() === 'POST'), 'no POST on unknown field');
 });
 
 test('Feldliste nicht ladbar: Ids gehen weiter durch, Klarnamen melden sich', async () => {
-  const r1 = await run({ action: 'update_issue', caller: 'web:florian', key: 'OM-1', custom_fields: { customfield_10098: 'Meta' } }, { fieldFail: true });
+  const r1 = await run({ action: 'update_issue', caller: 'web:kai', key: 'QZ-1', custom_fields: { customfield_10098: 'Meta' } }, { fieldFail: true });
   assert(r1.json.result, 'id should pass without index: ' + JSON.stringify(r1.json));
-  const r2 = await run({ action: 'get_issue', caller: 'web:florian', key: 'OM-1', fields: 'Maßnahme' }, { fieldFail: true });
+  const r2 = await run({ action: 'get_issue', caller: 'web:kai', key: 'QZ-1', fields: 'Maßnahme' }, { fieldFail: true });
   assert(r2.json.error, 'clear name without index should fail');
   assertIncludes(r2.json.error, 'Feldliste');
 });

@@ -1,6 +1,6 @@
 'use strict';
 // Tests fuer Confluence 1.9.0 (18.09.2026): create_page mit einem Layout.
-// Sophie Strasser am 16.09.2026: "Confluence-Inhalte koennen nur als normale
+// Sophie Musterfrau am 16.09.2026: "Confluence-Inhalte koennen nur als normale
 // Seite angelegt werden, eigene Vorlagentypen wie Besprechungsprotokoll werden
 // vom Werkzeug nicht unterstuetzt." Confluence-Blaupausen lassen sich ueber die
 // API nicht auswaehlen, die Struktur aber anlegen; das Werkzeug sagt beides.
@@ -26,7 +26,7 @@ function makeHelpers() {
       { cred_key: 'atlassian_site', cred_value: SITE }];
     if (method === 'POST' && url === V2 + '/pages') {
       const b = JSON.parse(req.body);
-      return { id: '1228144643', title: b.title, _links: { webui: '/spaces/DP/pages/1228144643' } };
+      return { id: '1234509877', title: b.title, _links: { webui: '/spaces/XB/pages/1234509877' } };
     }
     throw new Error('unmocked request: ' + method + ' ' + url);
   }
@@ -46,7 +46,7 @@ const cases = [];
 function test(n, f) { cases.push({ name: n, fn: f }); }
 function assert(c, m) { if (!c) throw new Error(m); }
 
-const BASIS = { action: 'create_page', caller: 'web:sophie', space_id: '743178242', parent_id: '743178242' };
+const BASIS = { action: 'create_page', caller: 'web:oskar', space_id: '123450988', parent_id: '123450988' };
 
 test('Besprechungsprotokoll: alle Abschnitte stehen in der Seite', async () => {
   const { json, log } = await run(Object.assign({}, BASIS, { title: 'Daily Dose of Goodguys Meetings', template: 'besprechungsprotokoll', meeting_date: '08.09.2026' }));
@@ -59,7 +59,7 @@ test('Besprechungsprotokoll: alle Abschnitte stehen in der Seite', async () => {
   assert(v.indexOf('08.09.2026') >= 0, 'Datum fehlt');
   assert(/<th><p>Was<\/p><\/th><th><p>Wer<\/p><\/th><th><p>Bis wann<\/p><\/th>/.test(v), 'Aufgabentabelle fehlt');
   assert(b.title === 'Daily Dose of Goodguys Meetings', 'Titel: ' + b.title);
-  assert(b.parentId === '743178242', 'Elternseite fehlt');
+  assert(b.parentId === '123450988', 'Elternseite fehlt');
 });
 
 test('ohne meeting_date steht das heutige Datum drin', async () => {

@@ -23,7 +23,7 @@ const OK = { mode: 'enforce', allow: true, reason: 'allowed', decided_at: new Da
 function meeting(id, opts) {
   opts = opts || {};
   return {
-    id: id, platform: 'teams', native_meeting_id: opts.raum || '327920174785225',
+    id: id, platform: 'teams', native_meeting_id: opts.raum || '123456789012345',
     status: opts.status || 'completed',
     start_time: opts.start || '2026-09-17T07:04:10.000000Z',
     end_time: opts.ende === null ? null : (opts.ende || '2026-09-17T07:23:12.000000Z'),
@@ -40,7 +40,7 @@ function segmente(n, ab, wer) {
   const out = [];
   for (let i = 0; i < n; i++) {
     out.push({ start: i * 5, end: i * 5 + 4, text: 'Satz ' + (i + 1) + ' aus ' + (wer || 'Lauf'),
-      speaker: wer || 'Hannah Traussnigg',
+      speaker: wer || 'Hannah Vorlage',
       absolute_start_time: new Date(Date.parse(ab) + i * 5000).toISOString() });
   }
   return out;
@@ -69,7 +69,7 @@ function makeHelpers(opts) {
     }
     if (method === 'POST' && url === API + '/bots') {
       if (opts.deployFehler) throw new Error('Request failed with status code ' + opts.deployFehler);
-      return { id: 28999, status: 'requested', constructed_meeting_url: 'https://teams.microsoft.com/meet/327920174785225?p=X' };
+      return { id: 28999, status: 'requested', constructed_meeting_url: 'https://teams.microsoft.com/meet/123456789012345?p=X' };
     }
     if (url.indexOf(API + '/transcripts/by-id/') === 0) {
       const id = url.substring((API + '/transcripts/by-id/').length);
@@ -100,7 +100,7 @@ function pruefe(name, ok, info) {
   n++; if (!ok) f++;
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + JSON.stringify(info).slice(0, 400)));
 }
-const URL_MIT = 'https://teams.microsoft.com/meet/327920174785225?p=5P7JYH2IrBBniNsDrk';
+const URL_MIT = 'https://teams.microsoft.com/meet/123456789012345?p=Bsp7Bsp7Bsp7Bsp7Bs';
 const URL_OHNE = 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZTNj%40thread.v2/0?context=%7b%22Tid%22%3a%2277bb%22%7d';
 
 (async () => {
@@ -155,7 +155,7 @@ const URL_OHNE = 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZTNj%40
   r = await run({ action: 'list_bots' }, { meetings: [meeting(28688, { autoritaet: OK, grund: 'stopped by user', abschluss: 'stopped' })] });
   pruefe('ohne Guthabenproblem bleibt der alte Hinweistext', /CAUTION/.test(r.json.result), r.json.result);
   pruefe('Endegrund des letzten Laufs steht dabei', /End reason: stopped/.test(r.json.result), r.json.result);
-  r = await run({ action: 'list_bots' }, { meetings: [], laufende: [{ platform: 'teams', native_meeting_id: '327920174785225', status: 'active', created_at: '2026-09-18T08:00:00Z' }] });
+  r = await run({ action: 'list_bots' }, { meetings: [], laufende: [{ platform: 'teams', native_meeting_id: '123456789012345', status: 'active', created_at: '2026-09-18T08:00:00Z' }] });
   pruefe('laufender Bot wird weiter normal gemeldet', /Running bots \(1\)/.test(r.json.result), r.json.result);
 
   console.log('--- Mehrere Laeufe eines Meetings zusammenfuegen (Hannah 17.09.) ---');
@@ -167,10 +167,10 @@ const URL_OHNE = 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZTNj%40
     meeting(28688, { start: '2026-09-17T08:18:55.000Z', ende: '2026-09-17T08:38:00.000Z' })
   ];
   const TRANS = {
-    '28672': { id: 28672, platform: 'teams', native_meeting_id: '327920174785225', status: 'completed', start_time: '2026-09-17T07:04:10.000Z', end_time: '2026-09-17T07:23:12.000Z', segments: segmente(3, '2026-09-17T07:04:10.000Z', 'Hannah Traussnigg') },
-    '28675': { id: 28675, platform: 'teams', native_meeting_id: '327920174785225', status: 'completed', start_time: '2026-09-17T07:26:59.000Z', end_time: '2026-09-17T07:46:03.000Z', segments: segmente(3, '2026-09-17T07:26:59.000Z', 'Rainer Edlinger') },
-    '28684': { id: 28684, platform: 'teams', native_meeting_id: '327920174785225', status: 'completed', start_time: '2026-09-17T07:52:31.000Z', end_time: '2026-09-17T08:11:37.000Z', segments: segmente(3, '2026-09-17T07:52:31.000Z', 'Hannah Traussnigg') },
-    '28688': { id: 28688, platform: 'teams', native_meeting_id: '327920174785225', status: 'completed', start_time: '2026-09-17T08:18:55.000Z', end_time: '2026-09-17T08:38:00.000Z', segments: segmente(3, '2026-09-17T08:18:55.000Z', 'Sophie Strasser') }
+    '28672': { id: 28672, platform: 'teams', native_meeting_id: '123456789012345', status: 'completed', start_time: '2026-09-17T07:04:10.000Z', end_time: '2026-09-17T07:23:12.000Z', segments: segmente(3, '2026-09-17T07:04:10.000Z', 'Hannah Vorlage') },
+    '28675': { id: 28675, platform: 'teams', native_meeting_id: '123456789012345', status: 'completed', start_time: '2026-09-17T07:26:59.000Z', end_time: '2026-09-17T07:46:03.000Z', segments: segmente(3, '2026-09-17T07:26:59.000Z', 'Rainer Requisit') },
+    '28684': { id: 28684, platform: 'teams', native_meeting_id: '123456789012345', status: 'completed', start_time: '2026-09-17T07:52:31.000Z', end_time: '2026-09-17T08:11:37.000Z', segments: segmente(3, '2026-09-17T07:52:31.000Z', 'Hannah Vorlage') },
+    '28688': { id: 28688, platform: 'teams', native_meeting_id: '123456789012345', status: 'completed', start_time: '2026-09-17T08:18:55.000Z', end_time: '2026-09-17T08:38:00.000Z', segments: segmente(3, '2026-09-17T08:18:55.000Z', 'Sophie Musterfrau') }
   };
   const OPTS = { meetings: LAEUFE, neuster: TRANS['28688'], transkripte: TRANS };
   r = await run({ action: 'get_transcript', meeting_url: URL_MIT }, OPTS);
@@ -185,9 +185,9 @@ const URL_OHNE = 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZTNj%40
     (r.json.result.match(/GAP[^\n]*/g) || []));
   pruefe('Warnung, es nicht als eine Aufnahme auszugeben', /Do not present this as one uninterrupted recording/.test(r.json.result), null);
   pruefe('Sprecher der einzelnen Laeufe bleiben getrennt',
-    /Rainer Edlinger/.test(r.json.result) && /Sophie Strasser/.test(r.json.result), null);
+    /Rainer Requisit/.test(r.json.result) && /Sophie Musterfrau/.test(r.json.result), null);
   pruefe('Bloecke werden nicht ueber Laufgrenzen zusammengeklebt',
-    (r.json.result.match(/Hannah Traussnigg:/g) || []).length >= 2, (r.json.result.match(/Hannah Traussnigg:/g) || []).length);
+    (r.json.result.match(/Hannah Vorlage:/g) || []).length >= 2, (r.json.result.match(/Hannah Vorlage:/g) || []).length);
 
   r = await run({ action: 'get_transcript', meeting_url: URL_MIT, all_runs: 'false' }, OPTS);
   pruefe('all_runs=false liefert nur den letzten Lauf', !/separate recording runs/.test(r.json.result) && (r.json.result.match(/Satz /g) || []).length === 3, (r.json.result || '').slice(0, 200));
@@ -209,19 +209,19 @@ const URL_OHNE = 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZTNj%40
   // Protokoll verschmelzen.
   const NACHMITTAG = meeting(28700, { start: '2026-09-17T12:00:00.000Z', ende: '2026-09-17T12:45:00.000Z' });
   const TRANS2 = Object.assign({}, TRANS, {
-    '28700': { id: 28700, platform: 'teams', native_meeting_id: '327920174785225', status: 'completed',
+    '28700': { id: 28700, platform: 'teams', native_meeting_id: '123456789012345', status: 'completed',
                start_time: '2026-09-17T12:00:00.000Z', end_time: '2026-09-17T12:45:00.000Z',
-               segments: segmente(2, '2026-09-17T12:00:00.000Z', 'Carmen Kurcz') }
+               segments: segmente(2, '2026-09-17T12:00:00.000Z', 'Carmen Kulisse') }
   });
   r = await run({ action: 'get_transcript', meeting_url: URL_MIT },
     { meetings: LAEUFE.concat([NACHMITTAG]), neuster: TRANS['28688'], transkripte: TRANS2 });
   pruefe('die vier Abschnitte am Vormittag gehoeren zusammen', /4 separate recording runs/.test(r.json.result), (r.json.result || '').slice(0, 200));
-  pruefe('der Nachmittagstermin bleibt draussen', !/28700/.test(r.json.result) && !/Carmen Kurcz/.test(r.json.result), (r.json.result || '').slice(0, 300));
+  pruefe('der Nachmittagstermin bleibt draussen', !/28700/.test(r.json.result) && !/Carmen Kulisse/.test(r.json.result), (r.json.result || '').slice(0, 300));
   pruefe('die Abstandsregel steht in der Antwort', /further apart than 45 minutes/.test(r.json.result), null);
 
   r = await run({ action: 'get_transcript', meeting_url: URL_MIT },
     { meetings: [NACHMITTAG].concat(LAEUFE), neuster: TRANS2['28700'], transkripte: TRANS2 });
-  pruefe('fragt man den Nachmittagstermin ab, kommt nur er', !/separate recording runs/.test(r.json.result) && /Carmen Kurcz/.test(r.json.result), (r.json.result || '').slice(0, 200));
+  pruefe('fragt man den Nachmittagstermin ab, kommt nur er', !/separate recording runs/.test(r.json.result) && /Carmen Kulisse/.test(r.json.result), (r.json.result || '').slice(0, 200));
 
   // Der gerade abgefragte Lauf fehlt in der Liste oder hat noch kein start_time.
   r = await run({ action: 'get_transcript', meeting_url: URL_MIT },
@@ -234,8 +234,8 @@ const URL_OHNE = 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZTNj%40
     meeting(28802, { start: '2026-09-17T22:10:00.000Z', ende: '2026-09-17T22:30:00.000Z' })
   ];
   const TRANS_N = {
-    '28801': { id: 28801, platform: 'teams', native_meeting_id: '327920174785225', status: 'completed', start_time: '2026-09-17T21:50:00.000Z', end_time: '2026-09-17T22:05:00.000Z', segments: segmente(2, '2026-09-17T21:50:00.000Z', 'Hannah Traussnigg') },
-    '28802': { id: 28802, platform: 'teams', native_meeting_id: '327920174785225', status: 'completed', start_time: '2026-09-17T22:10:00.000Z', end_time: '2026-09-17T22:30:00.000Z', segments: segmente(2, '2026-09-17T22:10:00.000Z', 'Rainer Edlinger') }
+    '28801': { id: 28801, platform: 'teams', native_meeting_id: '123456789012345', status: 'completed', start_time: '2026-09-17T21:50:00.000Z', end_time: '2026-09-17T22:05:00.000Z', segments: segmente(2, '2026-09-17T21:50:00.000Z', 'Hannah Vorlage') },
+    '28802': { id: 28802, platform: 'teams', native_meeting_id: '123456789012345', status: 'completed', start_time: '2026-09-17T22:10:00.000Z', end_time: '2026-09-17T22:30:00.000Z', segments: segmente(2, '2026-09-17T22:10:00.000Z', 'Rainer Requisit') }
   };
   r = await run({ action: 'get_transcript', meeting_url: URL_MIT }, { meetings: NACHT, neuster: TRANS_N['28802'], transkripte: TRANS_N });
   pruefe('ueber Mitternacht (Wiener Zeit) bleiben die Abschnitte zusammen', /2 separate recording runs/.test(r.json.result), (r.json.result || '').slice(0, 200));
