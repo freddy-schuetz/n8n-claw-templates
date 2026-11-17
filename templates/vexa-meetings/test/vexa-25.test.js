@@ -136,7 +136,7 @@ const URL_OHNE = 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZTNj%40
   // Kontoproblem, das es nicht mehr gibt.
   const FRISCH_OK = meeting(28846, { raum: '900000000000001', status: 'failed',
     start: '2026-09-18T17:59:00.000Z', ende: '2026-09-18T17:59:30.000Z',
-    autoritaet: Object.assign({}, OK, { decided_at: '2026-09-18T17:59:09.000Z' }) });
+    autoritaet: Object.assign({}, OK, { decided_at: new Date(Date.now() - 10 * 60 * 1000).toISOString() }) });
   r = await run({ action: 'list_bots' }, { meetings: [meeting(28688), FRISCH_OK] });
   pruefe('frisches allow=true schlaegt den alten Leerstand', !/prepaid credit/.test(r.json.result), (r.json.result || '').slice(0, 200));
   r = await run({ action: 'deploy_meeting_bot', meeting_url: URL_MIT }, { meetings: [meeting(28688), FRISCH_OK] });
@@ -145,7 +145,7 @@ const URL_OHNE = 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZTNj%40
   pruefe('check_meeting_url warnt nicht mehr', !/CAUTION/.test(r.json.result), r.json.result);
   // Umgekehrt: ein frisches negatives Urteil gilt weiterhin.
   r = await run({ action: 'list_bots' },
-    { meetings: [Object.assign({}, FRISCH_OK, { data: Object.assign({}, FRISCH_OK.data, { service_authority: Object.assign({}, LEER, { decided_at: '2026-09-18T18:10:00.000Z' }) }) }), meeting(28688, { autoritaet: OK })] });
+    { meetings: [Object.assign({}, FRISCH_OK, { data: Object.assign({}, FRISCH_OK.data, { service_authority: Object.assign({}, LEER, { decided_at: new Date(Date.now() - 5 * 60 * 1000).toISOString() }) }) }), meeting(28688, { autoritaet: OK })] });
   pruefe('frisches negatives Urteil gilt weiter', /prepaid credit/.test(r.json.result), (r.json.result || '').slice(0, 160));
 
   console.log('--- Warum ist er ausgestiegen ---');
