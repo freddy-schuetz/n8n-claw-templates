@@ -844,7 +844,7 @@
           "shared_id": "atlassian-api-token"
         }
       ],
-      "version": "1.10.0"
+      "version": "1.10.1"
     },
     {
       "id": "stripe",
