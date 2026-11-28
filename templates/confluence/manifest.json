@@ -1,8 +1,8 @@
 {
   "id": "confluence",
   "name": "Confluence Cloud",
-  "version": "1.10.1",
-  "updated": "2026-11-24",
+  "version": "1.10.2",
+  "updated": "2026-11-28",
   "type": "native",
   "category": "productivity",
   "description": "Confluence Cloud wiki (16 tools): CQL search, CRUD for pages and blogposts, readable Live Docs and embedded content, long pages in parts, page addresses and short links as page_id, optional write rules per installation, comments, labels, spaces. Shares Atlassian credentials with Jira.",
@@ -95,6 +95,7 @@
   "notes": [
     "Since 1.10.0 new and changed tool messages are in German (umlauts written as ae, oe, ue). The first line says GEKUERZT when get_page shows only part of a page and GEKAPPT when a list is capped, otherwise vollstaendig.",
     "Since 1.10.1 search_pages with plain text first looks for pages containing all search words (filler words and punctuation at the edges removed, at most 8 words); only if none match, it relaxes (one of two words, or all but one of three or more) and says so in the first line; if that finds nothing either, it returns no pages instead of noise. Real CQL (containing = or ~) is passed through unchanged.",
+    "Since 1.10.2 get_page shows files and file lists embedded with the SharePoint Connector app (macros csi-embed-sharepoint-document and csi-embed-sharepoint-list) as such: file name, type and SharePoint site where the macro has them, and how to read the file with the SharePoint tools (read_file with the file_id from connectedItems, otherwise search_files by name or by terms from the page). Videos and images are marked as not readable as text. Before, the reading text only said that a macro was missing.",
     "Optional write rules per installation: a template_credentials row with template_id confluence and cred_key schreibregeln holding JSON, for example {\"persoenliche_bereiche\": \"sperren\", \"loeschen\": \"aus\", \"geschuetzte_seiten\": {\"<page id>\": [\"append_to_page\"]}}. Without the row nothing is restricted. A row that cannot be read blocks every write tool; reading keeps working."
   ],
   "author": "freddy-schuetz",

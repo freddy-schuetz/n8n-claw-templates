@@ -142,7 +142,7 @@ test('6. Verdrahtung, Namen und Versionen: 16 Werkzeuge am Trigger, Manifest und
   const namenM = MAN.tools.map(t => t.name).sort(), namenS = WERKZEUGE.map(n => n.name).sort();
   assert(JSON.stringify(namenM) === JSON.stringify(namenS), 'Manifest-Werkzeuge: ' + namenM.join(','));
   const e = IDX.templates.find(t => t.id === 'confluence');
-  assert(MAN.version === '1.10.1' && e.version === MAN.version, 'Version: Manifest ' + MAN.version + ', Katalog ' + e.version);
+  assert(MAN.version === '1.10.2' && e.version === MAN.version, 'Version: Manifest ' + MAN.version + ', Katalog ' + e.version);
   assert(/\(16 tools\)/.test(MAN.description) && e.description === MAN.description, 'Beschreibung im Katalog');
   assert(README.includes('Confluence wiki (16 tools)') && !README.includes('Confluence wiki (15 tools)'), 'README');
   for (const name of ['list_spaces', 'get_page']) assert(MAN.tools.find(t => t.name === name).description === knoten(name).parameters.description, 'Manifest ' + name);
