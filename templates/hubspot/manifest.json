@@ -1,47 +1,140 @@
 {
   "id": "hubspot",
   "name": "HubSpot CRM",
-  "version": "1.0.0",
-  "updated": "2026-04-17",
+  "version": "2.0.0",
+  "updated": "2026-11-28",
   "type": "native",
   "category": "marketing",
-  "description": "HubSpot CRM (28 tools): full coverage of contacts, companies, deals and tickets (list/search/get/create/update/delete), engagements (notes, tasks), associations (v4), pipelines, owners. Private App token auth.",
+  "description": "HubSpot CRM (28 tools): contacts, companies, deals and tickets (list/search/get/create/update/delete), notes, tasks, associations (v4), pipelines with stages, owners. Search with all 13 operators, owner and stage names instead of ids, dates in Vienna time. Service key (recommended) or private app token. Optional read-only mode per installation; delete only with confirm.",
   "credentials_required": [
     {
       "key": "hubspot_pat",
-      "label": "HubSpot Private App Access Token",
-      "hint": "Create in HubSpot: Settings (gear) \u2192 Integrations \u2192 Private Apps \u2192 Create. In the 'Scopes' tab enable: crm.objects.contacts.read+write, crm.objects.companies.read+write, crm.objects.deals.read+write, crm.objects.owners.read, tickets (read+write), crm.lists.read+write. Copy the Access Token (starts with 'pat-eu1-...' or 'pat-na1-...')."
+      "label": "HubSpot Service Key (or Private App Access Token)",
+      "hint": "Recommended: a service key. In HubSpot: Development, Keys, Service keys, Create service key (Super admin or the permission Developer tools access). Add the scopes you need, for reading: crm.objects.contacts.read, crm.objects.companies.read, crm.objects.deals.read, crm.objects.owners.read; for the write tools also the matching .write scopes, for tickets the scope tickets. An existing private app token (pat-eu1-... or pat-na1-...) keeps working; both are sent as Bearer. Service keys can be rotated: then store the new key here."
     }
   ],
   "tools": [
-    { "name": "list_contacts", "description": "List recent contacts (paginated). Optional: limit (1-100, default 10)" },
-    { "name": "search_contacts", "description": "Search contacts by email, name, phone or any property. Uses HubSpot search filters (propertyName + operator + value)" },
-    { "name": "get_contact", "description": "Get a contact by id or email (auto-detects)" },
-    { "name": "create_contact", "description": "Create a new contact. At least email or name required. Optional: firstname, lastname, phone, company, jobtitle, lifecyclestage" },
-    { "name": "update_contact", "description": "Update contact properties by id" },
-    { "name": "delete_contact", "description": "Archive (soft-delete) a contact by id. Can be restored within 90 days in HubSpot UI" },
-    { "name": "search_companies", "description": "Search companies by name, domain, or any property" },
-    { "name": "get_company", "description": "Get a company by id" },
-    { "name": "create_company", "description": "Create a new company. Requires name or domain. Optional: phone, city, country, industry, description, numberofemployees" },
-    { "name": "update_company", "description": "Update company properties by id" },
-    { "name": "delete_company", "description": "Archive (soft-delete) a company by id" },
-    { "name": "list_deals", "description": "List recent deals (paginated). Optional: limit" },
-    { "name": "search_deals", "description": "Search deals by stage, owner, amount, closedate or any property" },
-    { "name": "get_deal", "description": "Get a deal by id (includes properties + associated contacts/companies)" },
-    { "name": "create_deal", "description": "Create a new deal. Requires dealname. Optional: amount, dealstage, pipeline, closedate, hubspot_owner_id, associated_contact_id, associated_company_id" },
-    { "name": "update_deal", "description": "Update deal properties by id (e.g. move to new stage, update amount)" },
-    { "name": "delete_deal", "description": "Archive (soft-delete) a deal by id" },
-    { "name": "search_tickets", "description": "Search tickets (Service Hub) by status, pipeline, owner, priority or any property" },
-    { "name": "get_ticket", "description": "Get a ticket by id" },
-    { "name": "create_ticket", "description": "Create a new ticket. Requires subject. Optional: content, hs_pipeline, hs_pipeline_stage, hs_ticket_priority, hubspot_owner_id, associated_contact_id" },
-    { "name": "update_ticket", "description": "Update ticket properties by id (e.g. change status, priority, assign owner)" },
-    { "name": "delete_ticket", "description": "Archive (soft-delete) a ticket by id" },
-    { "name": "create_note", "description": "Create a note and optionally associate it with a contact, company, deal or ticket (pass associated_contact_id / associated_company_id / associated_deal_id / associated_ticket_id)" },
-    { "name": "create_task", "description": "Create a task with subject, body, due-date (ISO-date), priority (LOW/MEDIUM/HIGH), status (NOT_STARTED/IN_PROGRESS/COMPLETED), type (TODO/CALL/EMAIL) and optional associated object id + owner" },
-    { "name": "associate_objects", "description": "Associate two CRM objects (v4 default association). Params: from_type, from_id, to_type, to_id. Types: contacts, companies, deals, tickets, notes, tasks" },
-    { "name": "list_associations", "description": "List objects associated with a source object. Params: from_type, from_id, to_type" },
-    { "name": "list_pipelines", "description": "List pipelines for deals or tickets (incl. stages). Param: object_type (deals|tickets)" },
-    { "name": "list_owners", "description": "List HubSpot users / owners (for hubspot_owner_id assignments)" }
+    {
+      "name": "list_contacts",
+      "description": "List HubSpot contacts, most recently changed first. One line per contact: name, company, role, email, owner (no phone numbers). The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    },
+    {
+      "name": "search_contacts",
+      "description": "Search HubSpot contacts. Without property, query searches name, email, phone and company. With property, query is compared with that property using operator (all 13 HubSpot operators, see operator). One line per contact: name, company, role, email, owner; phone numbers only via get_contact. The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    },
+    {
+      "name": "get_contact",
+      "description": "Get one HubSpot contact by contact_id or email: company, role, email, phone, mobile, lifecycle stage, lead status, owner name and dates in Vienna time. properties adds further fields by internal name."
+    },
+    {
+      "name": "create_contact",
+      "description": "Create a HubSpot contact. Needs at least email, firstname or lastname. The answer names the new id and the properties that were set."
+    },
+    {
+      "name": "update_contact",
+      "description": "Update properties of a HubSpot contact by contact_id. The answer lists every changed property with its old and new value."
+    },
+    {
+      "name": "delete_contact",
+      "description": "Delete (archive) a HubSpot contact by contact_id. Only with confirm=ja after the person explicitly agreed; without it nothing is deleted. The answer names what was deleted. HubSpot keeps it 90 days in the recycle bin; restoring works only in the HubSpot interface. Find the id with search_contacts."
+    },
+    {
+      "name": "search_companies",
+      "description": "Search HubSpot companies. Without property, query searches name, domain, website and phone. With property, query is compared with that property using operator (all 13 HubSpot operators, see operator). One line per company: name, domain, location, industry, owner. The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    },
+    {
+      "name": "get_company",
+      "description": "Get one HubSpot company by company_id: domain, website, phone, location, industry, employees, revenue, owner name, description and dates in Vienna time. properties adds further fields by internal name."
+    },
+    {
+      "name": "create_company",
+      "description": "Create a HubSpot company. Needs name or domain. The answer names the new id and the properties that were set."
+    },
+    {
+      "name": "update_company",
+      "description": "Update properties of a HubSpot company by company_id. The answer lists every changed property with its old and new value."
+    },
+    {
+      "name": "delete_company",
+      "description": "Delete (archive) a HubSpot company by company_id. Only with confirm=ja after the person explicitly agreed; without it nothing is deleted. The answer names what was deleted. HubSpot keeps it 90 days in the recycle bin; restoring works only in the HubSpot interface. Find the id with search_companies."
+    },
+    {
+      "name": "list_deals",
+      "description": "List HubSpot deals, most recently changed first. One line per deal: name, amount, stage name, close date in Vienna time, owner name. The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    },
+    {
+      "name": "search_deals",
+      "description": "Search HubSpot deals. Without property, query searches deal name, pipeline, stage, description and type. With property, query is compared with that property using operator (all 13 HubSpot operators), for example dealstage EQ closedwon (stage ids from list_pipelines), amount GT 10000 or closedate BETWEEN 01.12.2026 and 31.12.2026. One line per deal: name, amount, stage name, close date, owner name. The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    },
+    {
+      "name": "get_deal",
+      "description": "Get one HubSpot deal by deal_id: amount, stage name, close date, owner name, type, description, dates in Vienna time, and the associated contacts and companies with their names. properties adds further fields by internal name."
+    },
+    {
+      "name": "create_deal",
+      "description": "Create a HubSpot deal. Needs dealname. dealstage and pipeline take ids from list_pipelines. Optional association with one contact and one company. The answer names the new id and what was set."
+    },
+    {
+      "name": "update_deal",
+      "description": "Update properties of a HubSpot deal by deal_id, for example move it to another stage (dealstage id from list_pipelines) or change the amount. The answer lists every changed property with its old and new value."
+    },
+    {
+      "name": "delete_deal",
+      "description": "Delete (archive) a HubSpot deal by deal_id. Only with confirm=ja after the person explicitly agreed; without it nothing is deleted. The answer names what was deleted. HubSpot keeps it 90 days in the recycle bin; restoring works only in the HubSpot interface. Find the id with search_deals."
+    },
+    {
+      "name": "search_tickets",
+      "description": "Search HubSpot tickets (Service Hub). Without property, query searches the default text fields such as subject. With property, query is compared with that property using operator (all 13 HubSpot operators). One line per ticket: subject, stage name, priority, owner name, created. The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    },
+    {
+      "name": "get_ticket",
+      "description": "Get one HubSpot ticket by ticket_id: stage name, priority, owner name, source, content and dates in Vienna time. properties adds further fields by internal name."
+    },
+    {
+      "name": "create_ticket",
+      "description": "Create a HubSpot ticket. Needs subject. hs_pipeline and hs_pipeline_stage take ids from list_pipelines with object_type tickets (without a stage: 1). Optional association with one contact and one company."
+    },
+    {
+      "name": "update_ticket",
+      "description": "Update properties of a HubSpot ticket by ticket_id, for example change stage, priority or owner. The answer lists every changed property with its old and new value."
+    },
+    {
+      "name": "delete_ticket",
+      "description": "Delete (archive) a HubSpot ticket by ticket_id. Only with confirm=ja after the person explicitly agreed; without it nothing is deleted. The answer names what was deleted. HubSpot keeps it 90 days in the recycle bin; restoring works only in the HubSpot interface. Find the id with search_tickets."
+    },
+    {
+      "name": "create_note",
+      "description": "Create a note and optionally associate it with a contact, company, deal or ticket (their ids). The answer names the new id and the associations."
+    },
+    {
+      "name": "create_task",
+      "description": "Create a task with subject and optional body, due date (DD.MM.YYYY or YYYY-MM-DD, optional HH:MM, Vienna time; a date alone means 09:00), priority (LOW, MEDIUM, HIGH), status (NOT_STARTED, IN_PROGRESS, WAITING, COMPLETED, DEFERRED), type (TODO, CALL, EMAIL), owner and associations."
+    },
+    {
+      "name": "associate_objects",
+      "description": "Associate two HubSpot records with the default association (v4 API). Types: contacts, companies, deals, tickets, notes or tasks. The answer names both records."
+    },
+    {
+      "name": "list_associations",
+      "description": "List the records of one type associated with a record, with their names, for example the contacts and deals of a company. Types: contacts, companies, deals, tickets, notes or tasks. Uses the v4 associations API. The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    },
+    {
+      "name": "list_pipelines",
+      "description": "List the pipelines of deals or tickets with all stages: name, id and probability (deals) or open or closed (tickets). Use the stage ids for dealstage filters and updates."
+    },
+    {
+      "name": "list_owners",
+      "description": "List HubSpot owners, the users who can own records: id, name, email, teams. Use the id for hubspot_owner_id. The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    }
+  ],
+  "notes": [
+    "Since 2.0.0 tool messages are in German (umlauts written as ae, oe, ue). Lists say in the first line whether they are complete; otherwise GEKAPPT with the total and after= for the next page. Long single answers start with GEKUERZT.",
+    "Search tools: without property, query is a HubSpot full-text search over the default fields; with property, query is the compare value of one filter (13 operators: EQ, NEQ, LT, LTE, GT, GTE, BETWEEN with high_value, IN, NOT_IN, HAS_PROPERTY, NOT_HAS_PROPERTY, CONTAINS_TOKEN, NOT_CONTAINS_TOKEN). Dates (DD.MM.YYYY or YYYY-MM-DD) are converted to whole days in Vienna time. HubSpot search limits: 5 requests per second, 200 per page, at most 10,000 results per search.",
+    "Rate limits: on 429 the tool waits the window from X-HubSpot-RateLimit-Interval-Milliseconds (search: 1 s), on 477 the Retry-After seconds, on 423 at least 2 s, and retries once; 502, 503 and 504 are retried once for reads only. A missing scope is named in the error (for example: dem Schluessel fehlt das Recht crm.objects.deals.read).",
+    "Optional read-only mode: a template_credentials row with template_id hubspot and cred_key hubspot_modus holding lesen. Then every write tool refuses before calling HubSpot. Any other value than lesen or schreiben also counts as lesen.",
+    "Delete tools need confirm=ja and name what was deleted; update tools list every changed property with old and new value.",
+    "API versions: objects, search, owners and pipelines use v3; associations use v4. HubSpot: current v4 APIs are supported until March 2027 and become unsupported with the release of /2027-03/. Before that, switch V4 in the code to the date-based paths.",
+    "Upgrade from 1.0.0: the credential row hubspot_pat stays valid. Search query is no longer required (property filters work without it), list_contacts and list_deals show the most recently changed records first with the total, and the 1.0.0 aliases id and note_body are gone (they were never passed on by n8n)."
   ],
   "author": "freddy-schuetz",
   "license": "MIT",

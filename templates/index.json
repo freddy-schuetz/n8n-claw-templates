@@ -865,14 +865,14 @@
       "name": "HubSpot CRM",
       "type": "native",
       "category": "marketing",
-      "description": "HubSpot CRM (28 tools): full coverage of contacts, companies, deals and tickets (list/search/get/create/update/delete), engagements (notes, tasks), associations (v4), pipelines, owners. Private App token auth.",
+      "description": "HubSpot CRM (28 tools): contacts, companies, deals and tickets (list/search/get/create/update/delete), notes, tasks, associations (v4), pipelines with stages, owners. Search with all 13 operators, owner and stage names instead of ids, dates in Vienna time. Service key (recommended) or private app token. Optional read-only mode per installation; delete only with confirm.",
       "credentials_required": [
         {
           "key": "hubspot_pat",
-          "label": "HubSpot Private App Access Token"
+          "label": "HubSpot Service Key (or Private App Access Token)"
         }
       ],
-      "version": "1.0.0"
+      "version": "2.0.0"
     },
     {
       "id": "salesforce",
