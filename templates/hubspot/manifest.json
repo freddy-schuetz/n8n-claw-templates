@@ -1,11 +1,11 @@
 {
   "id": "hubspot",
   "name": "HubSpot CRM",
-  "version": "2.0.0",
-  "updated": "2026-11-28",
+  "version": "2.1.0",
+  "updated": "2026-12-02",
   "type": "native",
   "category": "marketing",
-  "description": "HubSpot CRM (28 tools): contacts, companies, deals and tickets (list/search/get/create/update/delete), notes, tasks, associations (v4), pipelines with stages, owners. Search with all 13 operators, owner and stage names instead of ids, dates in Vienna time. Service key (recommended) or private app token. Optional read-only mode per installation; delete only with confirm.",
+  "description": "HubSpot CRM (28 tools): contacts, companies, deals and tickets (list/search/get/create/update/delete), notes, tasks, associations (v4), pipelines with stages, owners. Search with all 13 operators, owner and stage names instead of ids, dates in Vienna time, pinned notes shown with contacts and companies. Service key (recommended) or private app token. Optional read-only mode per installation; delete only with confirm.",
   "credentials_required": [
     {
       "key": "hubspot_pat",
@@ -133,6 +133,7 @@
     "Rate limits: on 429 the tool waits the window from X-HubSpot-RateLimit-Interval-Milliseconds (search: 1 s), on 477 the Retry-After seconds, on 423 at least 2 s, and retries once; 502, 503 and 504 are retried once for reads only. A missing scope is named in the error (for example: dem Schluessel fehlt das Recht crm.objects.deals.read).",
     "Optional read-only mode: a template_credentials row with template_id hubspot and cred_key hubspot_modus holding lesen. Then every write tool refuses before calling HubSpot. Any other value than lesen or schreiben also counts as lesen.",
     "Delete tools need confirm=ja and name what was deleted; update tools list every changed property with old and new value.",
+    "Pinned notes (since 2.1.0): get_contact, get_company, search_contacts and search_companies also request hs_pinned_engagement_id and read the pinned notes in ONE extra call (POST /crm/v3/objects/notes/batch/read, at most 100 ids, one attempt, 10 s; needs crm.objects.contacts.read like the contact tools). One line per record: Angepinnte Notiz (DD.MM.YYYY): text (HTML as plain text, about 300 characters, date in Vienna time). A pinned activity that is not a note (call, email, task, meeting) only gets a short hint. If reading the notes fails, the answer stays complete with one hint line. The server workflow and the tool fields are unchanged.",
     "API versions: objects, search, owners and pipelines use v3; associations use v4. HubSpot: current v4 APIs are supported until March 2027 and become unsupported with the release of /2027-03/. Before that, switch V4 in the code to the date-based paths.",
     "Upgrade from 1.0.0: the credential row hubspot_pat stays valid. Search query is no longer required (property filters work without it), list_contacts and list_deals show the most recently changed records first with the total, and the 1.0.0 aliases id and note_body are gone (they were never passed on by n8n)."
   ],

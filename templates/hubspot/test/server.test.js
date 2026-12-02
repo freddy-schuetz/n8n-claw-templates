@@ -124,8 +124,8 @@ test('5. Verdrahtung: Trigger hubspot, 28 Werkzeuge am Trigger, typeVersion 2.2,
   assert(WF.sub.name === 'MCP Sub: HubSpot CRM' && WF.server.name === 'MCP: HubSpot CRM', 'Namen');
 });
 
-test('6. Manifest, Katalog und README: 2.0.0, 28 Werkzeuge, gleiche Namen und Beschreibungen, Zugang hubspot_pat', async () => {
-  assert(MAN.id === 'hubspot' && MAN.version === '2.0.0' && MAN.updated === '2026-11-28', 'Manifest-Kopf');
+test('6. Manifest, Katalog und README: 2.1.0, 28 Werkzeuge, gleiche Namen und Beschreibungen, Zugang hubspot_pat', async () => {
+  assert(MAN.id === 'hubspot' && MAN.version === '2.1.0' && MAN.updated === '2026-12-02', 'Manifest-Kopf');
   const namenM = MAN.tools.map(t => t.name), namenS = WERKZEUGE.map(n => n.name);
   assert(JSON.stringify(namenM) === JSON.stringify(namenS), 'Manifest-Werkzeuge in derselben Reihenfolge');
   for (const t of MAN.tools) assert(t.description === knoten(t.name).parameters.description, 'Manifest-Beschreibung ' + t.name);
@@ -136,7 +136,8 @@ test('6. Manifest, Katalog und README: 2.0.0, 28 Werkzeuge, gleiche Namen und Be
   assert(MAN.notes.some(n => /2027-03/.test(n) && /v4/.test(n)), 'Notiz v4 bis 2027-03');
   assert(/\(28 tools\)/.test(MAN.description), 'Beschreibung');
   const e = IDX.templates.filter(t => t.id === 'hubspot');
-  assert(e.length === 1 && e[0].version === '2.0.0' && e[0].description === MAN.description, 'Katalogeintrag');
+  assert(e.length === 1 && e[0].version === '2.1.0' && e[0].description === MAN.description, 'Katalogeintrag');
+  assert(MAN.notes.some(n => /hs_pinned_engagement_id/.test(n) && /batch\/read/.test(n)), 'Notiz angepinnte Notizen');
   assert(JSON.stringify(e[0].credentials_required) === JSON.stringify([{ key: 'hubspot_pat', label: MAN.credentials_required[0].label }]), 'Katalog-Zugang');
   const zeilen = README.split(/\r?\n/).filter(z => z.startsWith('| [HubSpot CRM]'));
   assert(zeilen.length === 1 && /28 tools/.test(zeilen[0]) && /read-only/.test(zeilen[0]), 'README-Zeile');

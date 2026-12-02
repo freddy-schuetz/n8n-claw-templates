@@ -10,7 +10,8 @@
 // Attrappe: spielt PostgREST (template_credentials) und die HubSpot-API (Objekte, Suche, Batch, Zustaendige, Pipelines,
 // Verknuepfungen v4) mit einem kleinen Datenbestand aus erfundenen Namen. Jede Anfrage steht im Protokoll. Stoerungen
 // (429, 477, 423, 403, 401, 5xx, Netzfehler) kommen aus einer Liste, die der Test vorgibt. setTimeout ist waehrend eines
-// Aufrufs ersetzt: Wartezeiten werden nur notiert, der Test wartet nicht.
+// Aufrufs ersetzt: Wartezeiten werden nur notiert, der Test wartet nicht. Seit 2.1.0 steht die Zeitgrenze der Anfrage
+// (timeout) mit im Protokoll; Notizen fuer notes/batch/read setzt ein Test ueber opt.daten.
 const fs = require('fs');
 const path = require('path');
 
@@ -131,7 +132,7 @@ function attrappe(opt) {
     const method = String(req.method || 'GET').toUpperCase();
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { /* roh */ } }
-    const eintrag = { method, url, body, headers: req.headers || {}, full: !!req.returnFullResponse };
+    const eintrag = { method, url, body, headers: req.headers || {}, full: !!req.returnFullResponse, timeout: req.timeout };
     log.push(eintrag);
     if (url.includes('/rest/v1/template_credentials')) {
       if (opt.credsWirft) throw new Error('connect ECONNREFUSED 172.18.0.5:8000');
