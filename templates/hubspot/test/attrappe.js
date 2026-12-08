@@ -105,6 +105,29 @@ function bestand() {
       { toObjectId: 502, associationTypes: [{ category: 'HUBSPOT_DEFINED', typeId: 280, label: null }] }],
     'deals/701/contacts': [{ toObjectId: 501, associationTypes: [{ category: 'HUBSPOT_DEFINED', typeId: 3, label: null }] }],
     'deals/701/companies': [{ toObjectId: 601, associationTypes: [{ category: 'HUBSPOT_DEFINED', typeId: 5, label: null }] }] },
+    // Segmente (2.2.0): Listen wie in v3 (listId als Text, hs_list_size in additionalProperties), Mitgliedschaften je
+    // Datensatz (objectTypeId/Kennung) und Mitglieder je Segment. Seitengroessen setzt ein Test ueber opt.daten.
+    segmente: [
+      { listId: '11', name: 'Newsletter Deutsch', objectTypeId: '0-1', processingType: 'DYNAMIC', processingStatus: 'COMPLETE', listVersion: 3,
+        createdAt: '2025-01-01T10:00:00.000Z', updatedAt: '2026-12-05T13:03:00.000Z', additionalProperties: { hs_list_size: '4512', hs_list_reference_count: '2' } },
+      { listId: '12', name: 'G' + String.fromCharCode(0xe4) + 'ste Sommer 2026', objectTypeId: '0-1', processingType: 'MANUAL', processingStatus: 'COMPLETE',
+        listVersion: 1, updatedAt: '2026-11-01T08:00:00.000Z', additionalProperties: { hs_list_size: '120' } },
+      { listId: '13', name: 'Newsletter Englisch', objectTypeId: '0-1', processingType: 'DYNAMIC', processingStatus: 'COMPLETE', listVersion: 2,
+        updatedAt: '2026-10-01T08:00:00.000Z', additionalProperties: { hs_list_size: '980' } },
+      { listId: '14', name: 'Partnerbetriebe', objectTypeId: '0-2', processingType: 'MANUAL', processingStatus: 'COMPLETE', listVersion: 1,
+        updatedAt: '2026-09-01T08:00:00.000Z', additionalProperties: { hs_list_size: '2' } },
+      { listId: '15', name: 'Messe 2025', objectTypeId: '0-1', processingType: 'SNAPSHOT', processingStatus: 'COMPLETE', listVersion: 1,
+        updatedAt: '2025-03-01T08:00:00.000Z', additionalProperties: { hs_list_size: '33' } },
+      { listId: '16', name: 'Newsletter Firmen', objectTypeId: '0-2', processingType: 'DYNAMIC', processingStatus: 'PROCESSING', listVersion: 1,
+        updatedAt: '2026-12-01T08:00:00.000Z', additionalProperties: { hs_list_size: '5' } },
+    ],
+    mitgliedschaften: {
+      '0-1/501': [{ listId: '11', firstAddedTimestamp: '2026-01-10T09:00:00.000Z', lastAddedTimestamp: '2026-02-01T09:00:00.000Z', listVersion: 3 },
+        { listId: '12', firstAddedTimestamp: '2026-06-15T22:30:00.000Z', lastAddedTimestamp: '2026-06-15T22:30:00.000Z', listVersion: 1 }],
+      '0-2/601': [{ listId: '14', firstAddedTimestamp: '2026-03-03T10:00:00.000Z', lastAddedTimestamp: '2026-03-03T10:00:00.000Z', listVersion: 1 }],
+    },
+    mitgliedschaftSeite: 1000,
+    segmentMitglieder: { '11': ['501', '502'], '12': ['501'], '13': ['502'], '14': ['601'], '15': [], '16': ['601'] },
   };
 }
 
@@ -220,6 +243,37 @@ function attrappe(opt) {
       return antwort(200, r);
     }
     if (method === 'PUT' && /^\/crm\/v4\/objects\/[a-z]+\/\d+\/associations\/default\/[a-z]+\/\d+$/.test(p)) return antwort(200, { status: 'COMPLETE', results: [] });
+    // Segmente (Lists API v3)
+    const segment = id => daten.segmente.find(l => String(l.listId) === String(id));
+    const keinSegment = id => antwort(404, { status: 'error', message: 'List does not exist with listId ' + id + '.', category: 'OBJECT_NOT_FOUND' });
+    if (method === 'POST' && p === '/crm/v3/lists/search') {
+      const ab = Number(body.offset || 0), n = Number(body.count || 20);
+      const seite = daten.segmente.slice(ab, ab + n).map(l => JSON.parse(JSON.stringify(l)));
+      return antwort(200, { offset: ab + seite.length, hasMore: ab + seite.length < daten.segmente.length, total: daten.segmente.length, lists: seite });
+    }
+    if (method === 'GET' && p === '/crm/v3/lists') {
+      const ids = q.getAll('listIds');
+      return antwort(200, { lists: daten.segmente.filter(l => ids.includes(String(l.listId))) });
+    }
+    if (method === 'GET' && (m = /^\/crm\/v3\/lists\/records\/(0-[0-9]+)\/(\d+)\/memberships$/.exec(p))) {
+      const l = daten.mitgliedschaften[m[1] + '/' + m[2]] || [];
+      const ab = Number(q.get('after') || 0), n = daten.mitgliedschaftSeite;
+      const r = { results: l.slice(ab, ab + n), total: l.length };
+      if (ab + n < l.length) r.paging = { next: { after: String(ab + n) } };
+      return antwort(200, r);
+    }
+    if (method === 'GET' && (m = /^\/crm\/v3\/lists\/(\d+)\/memberships$/.exec(p))) {
+      if (!segment(m[1])) return keinSegment(m[1]);
+      const ids = daten.segmentMitglieder[m[1]] || [];
+      const ab = q.get('after') ? Number(String(q.get('after')).replace(/^cur/, '')) : 0, n = Number(q.get('limit') || 100);
+      const r = { results: ids.slice(ab, ab + n).map((id, i) => ({ recordId: id, membershipTimestamp: '2026-0' + (i % 9 + 1) + '-15T10:00:00.000Z' })), total: ids.length };
+      if (ab + n < ids.length) r.paging = { next: { after: 'cur' + (ab + n) } };
+      return antwort(200, r);
+    }
+    if (method === 'GET' && (m = /^\/crm\/v3\/lists\/(\d+)$/.exec(p))) {
+      const l = segment(m[1]);
+      return l ? antwort(200, { list: JSON.parse(JSON.stringify(l)) }) : keinSegment(m[1]);
+    }
     throw new Error('unerwarteter Aufruf: ' + method + ' ' + url);
   }
   return { helpers: { httpRequest }, log, daten };

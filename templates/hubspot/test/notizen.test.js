@@ -160,7 +160,7 @@ test('10. kein Gedankenstrich und kein HTML in den neuen Zeilen; Code reines ASC
   }
   const code = WF.sub.nodes.find(n => n.type === 'n8n-nodes-base.code').parameters.jsCode;
   for (let i = 0; i < code.length; i++) if (code.charCodeAt(i) > 127) throw new Error('Code nicht ASCII an Stelle ' + i);
-  assert(/HubSpot CRM 2\.1\.0/.test(code.split('\n')[0]), 'Kopfzeile 2.1.0');
+  assert(/HubSpot CRM 2\.(1|2)\.0/.test(code.split('\n')[0]), 'Kopfzeile 2.1.0 oder 2.2.0');
 });
 
 test('11. gegen 2.0.0 (7cf6a62): der Server-Workflow ist unveraendert, im Sub nur der Code von HubSpot Logic', async () => {
@@ -169,7 +169,11 @@ test('11. gegen 2.0.0 (7cf6a62): der Server-Workflow ist unveraendert, im Sub nu
     alt = JSON.parse(execFileSync('git', ['-C', process.env.HUBSPOT_TEST_GIT || path.join(__dirname, '..', '..', '..'), 'show', '7cf6a62:templates/hubspot/workflow.json'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   } catch (e) { console.log('     uebersprungen: git show 7cf6a62 nicht moeglich'); return; }
-  assert(JSON.stringify(WF.server) === JSON.stringify(alt.server), 'Server-Workflow geaendert');
+  // Seit 2.2.0 hat der Server drei Werkzeuge mehr (Segmente, segmente.test.js); ohne sie ist er der von 2.0.0
+  const neu = ['search_segments', 'get_record_segments', 'get_segment_members'];
+  const ohneNeu = s => JSON.stringify(Object.assign({}, s, { nodes: s.nodes.filter(n => !neu.includes(n.name)),
+    connections: Object.fromEntries(Object.entries(s.connections).filter(([k]) => !neu.includes(k))) }));
+  assert(ohneNeu(WF.server) === JSON.stringify(alt.server), 'Server-Workflow geaendert');
   const ohneCode = s => JSON.stringify(Object.assign({}, s, { nodes: s.nodes.map(n => n.name === 'HubSpot Logic' ? Object.assign({}, n, { parameters: {} }) : n) }));
   assert(ohneCode(WF.sub) === ohneCode(alt.sub), 'im Sub ausser dem Code etwas geaendert');
   assert(WF.format === alt.format && WF.format_version === alt.format_version, 'Bundle-Kopf');

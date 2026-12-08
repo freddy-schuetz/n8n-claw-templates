@@ -107,9 +107,9 @@ test('11. Lesemodus auch ohne Schluessel zuerst; unlesbarer Wert gilt als lesen;
   assert(r.ok, 'ohne Zeile: ' + r.text);
 });
 
-test('12. unbekannte Aktion: Liste aller 28, ohne Datenbank und ohne HubSpot', async () => {
+test('12. unbekannte Aktion: Liste aller 31 (seit 2.2.0), ohne Datenbank und ohne HubSpot', async () => {
   const r = await rohAufruf({ action: 'list_companies', query: {} });
-  assert(r.json.error && r.json.error.startsWith('Unbekannte Aktion "list_companies". Vorhanden: list_contacts, search_contacts,') && r.json.error.split(', ').length === 28, r.json.error);
+  assert(r.json.error && r.json.error.startsWith('Unbekannte Aktion "list_companies". Vorhanden: list_contacts, search_contacts,') && r.json.error.split(', ').length === 31, r.json.error);
   assert(!r.log.length, 'Aufrufe: ' + r.log.length);
 });
 

@@ -1,16 +1,16 @@
 {
   "id": "hubspot",
   "name": "HubSpot CRM",
-  "version": "2.1.0",
-  "updated": "2026-12-02",
+  "version": "2.2.0",
+  "updated": "2026-12-08",
   "type": "native",
   "category": "marketing",
-  "description": "HubSpot CRM (28 tools): contacts, companies, deals and tickets (list/search/get/create/update/delete), notes, tasks, associations (v4), pipelines with stages, owners. Search with all 13 operators, owner and stage names instead of ids, dates in Vienna time, pinned notes shown with contacts and companies. Service key (recommended) or private app token. Optional read-only mode per installation; delete only with confirm.",
+  "description": "HubSpot CRM (31 tools): contacts, companies, deals and tickets (list/search/get/create/update/delete), notes, tasks, associations (v4), pipelines with stages, owners, segments (lists: find by name, members, which segments a contact or company is in). Search with all 13 operators, owner and stage names instead of ids, dates in Vienna time, pinned notes shown with contacts and companies. Service key (recommended) or private app token. Optional read-only mode per installation; delete only with confirm.",
   "credentials_required": [
     {
       "key": "hubspot_pat",
       "label": "HubSpot Service Key (or Private App Access Token)",
-      "hint": "Recommended: a service key. In HubSpot: Development, Keys, Service keys, Create service key (Super admin or the permission Developer tools access). Add the scopes you need, for reading: crm.objects.contacts.read, crm.objects.companies.read, crm.objects.deals.read, crm.objects.owners.read; for the write tools also the matching .write scopes, for tickets the scope tickets. An existing private app token (pat-eu1-... or pat-na1-...) keeps working; both are sent as Bearer. Service keys can be rotated: then store the new key here."
+      "hint": "Recommended: a service key. In HubSpot: Development, Keys, Service keys, Create service key (Super admin or the permission Developer tools access). Add the scopes you need, for reading: crm.objects.contacts.read, crm.objects.companies.read, crm.objects.deals.read, crm.objects.owners.read; for segments crm.lists.read; for the write tools also the matching .write scopes, for tickets the scope tickets. An existing private app token (pat-eu1-... or pat-na1-...) keeps working; both are sent as Bearer. Service keys can be rotated: then store the new key here."
     }
   ],
   "tools": [
@@ -125,6 +125,18 @@
     {
       "name": "list_owners",
       "description": "List HubSpot owners, the users who can own records: id, name, email, teams. Use the id for hubspot_owner_id. The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    },
+    {
+      "name": "search_segments",
+      "description": "Find HubSpot segments (lists) by part of their name. Without query: all segments of the type, most recently changed first. One line per segment: name, segment id, kind (dynamisch = active list, manuell = static list, Schnappschuss = snapshot), number of members and last change in Vienna time. object_type contacts (default) or companies. The first line says whether the list is complete; otherwise GEKAPPT with the total and after= for the next page."
+    },
+    {
+      "name": "get_record_segments",
+      "description": "Segments (lists) of one HubSpot contact or company, by record_id (from search_contacts or search_companies). Without segment: all segments the record is in, with kind, number of members and since when. With segment (part of a segment name or a segment id): a clear answer in the first line, JA (it is in these segments), NEIN (it is not; segments with that name exist), KEIN SEGMENT (no segment with that name or id exists, so do not answer no) or NICHT SICHER."
+    },
+    {
+      "name": "get_segment_members",
+      "description": "Members of one HubSpot segment (list) by segment_id (from search_segments or get_record_segments): contacts with name, company and email, companies with name and domain, and since when they are in it. The second line names the segment and its number of members according to HubSpot. The first line says whether the list is complete; otherwise GEKAPPT and after= for the next page."
     }
   ],
   "notes": [
@@ -134,6 +146,7 @@
     "Optional read-only mode: a template_credentials row with template_id hubspot and cred_key hubspot_modus holding lesen. Then every write tool refuses before calling HubSpot. Any other value than lesen or schreiben also counts as lesen.",
     "Delete tools need confirm=ja and name what was deleted; update tools list every changed property with old and new value.",
     "Pinned notes (since 2.1.0): get_contact, get_company, search_contacts and search_companies also request hs_pinned_engagement_id and read the pinned notes in ONE extra call (POST /crm/v3/objects/notes/batch/read, at most 100 ids, one attempt, 10 s; needs crm.objects.contacts.read like the contact tools). One line per record: Angepinnte Notiz (DD.MM.YYYY): text (HTML as plain text, about 300 characters, date in Vienna time). A pinned activity that is not a note (call, email, task, meeting) only gets a short hint. If reading the notes fails, the answer stays complete with one hint line. The server workflow and the tool fields are unchanged.",
+    "Segments (since 2.2.0, HubSpot lists, read only, scope crm.lists.read): search_segments finds segments of contacts or companies by part of the name (case and umlauts ignored; it reads all pages of POST /crm/v3/lists/search, 100 per page, at most 2000 segments, and filters object type and name itself), most recently changed first, with kind (dynamisch, manuell, Schnappschuss), number of members (hs_list_size) and last change. get_record_segments lists the segments of one contact or company (GET /crm/v3/lists/records/{objectTypeId}/{id}/memberships, names via GET /crm/v3/lists?listIds=, 50 ids per call) or, with segment (part of a name or an id), answers JA, NEIN, KEIN SEGMENT (no segment of that name or id exists) or NICHT SICHER. get_segment_members shows the members of one segment page by page (cursor after) with names from one batch read. The server workflow gets three tool nodes; all other tools are unchanged.",
     "API versions: objects, search, owners and pipelines use v3; associations use v4. HubSpot: current v4 APIs are supported until March 2027 and become unsupported with the release of /2027-03/. Before that, switch V4 in the code to the date-based paths.",
     "Upgrade from 1.0.0: the credential row hubspot_pat stays valid. Search query is no longer required (property filters work without it), list_contacts and list_deals show the most recently changed records first with the total, and the 1.0.0 aliases id and note_body are gone (they were never passed on by n8n)."
   ],

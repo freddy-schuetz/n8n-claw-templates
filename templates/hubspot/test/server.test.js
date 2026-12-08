@@ -47,8 +47,8 @@ try {
 
 const { test, start } = laeufer();
 
-test('1. 28 Werkzeuge; jeder Wert hat einen Schema-Eintrag mit gleicher id und umgekehrt, alle vom Typ string', async () => {
-  assert(WERKZEUGE.length === 28, 'Werkzeugknoten: ' + WERKZEUGE.length);
+test('1. 31 Werkzeuge (seit 2.2.0); jeder Wert hat einen Schema-Eintrag mit gleicher id und umgekehrt, alle vom Typ string', async () => {
+  assert(WERKZEUGE.length === 31, 'Werkzeugknoten: ' + WERKZEUGE.length);
   for (const n of WERKZEUGE) {
     const wi = n.parameters.workflowInputs;
     const v = Object.keys(wi.value).sort(), s = wi.schema.map(x => x.id).sort();
@@ -105,8 +105,8 @@ test('4. Suchwerkzeuge: dieselben Felder, operator nennt alle 13, Ausweichname v
   for (const name of ['delete_contact', 'delete_company', 'delete_deal', 'delete_ticket']) assert(/Only with confirm=ja/.test(knoten(name).parameters.description), name);
 });
 
-test('5. Verdrahtung: Trigger hubspot, 28 Werkzeuge am Trigger, typeVersion 2.2, REPLACE_SUB_WORKFLOW_ID, Sub mit zwei Knoten', async () => {
-  assert(WF.server.nodes.length === 29, 'Knoten: ' + WF.server.nodes.length);
+test('5. Verdrahtung: Trigger hubspot, 31 Werkzeuge am Trigger, typeVersion 2.2, REPLACE_SUB_WORKFLOW_ID, Sub mit zwei Knoten', async () => {
+  assert(WF.server.nodes.length === 32, 'Knoten: ' + WF.server.nodes.length);
   const trig = WF.server.nodes.find(n => n.type === '@n8n/n8n-nodes-langchain.mcpTrigger');
   assert(trig && trig.typeVersion === 2 && trig.parameters.path === 'hubspot', 'Trigger');
   for (const n of WERKZEUGE) {
@@ -115,7 +115,7 @@ test('5. Verdrahtung: Trigger hubspot, 28 Werkzeuge am Trigger, typeVersion 2.2,
     const c = WF.server.connections[n.name];
     assert(c && c.ai_tool && c.ai_tool[0][0].node === trig.name && c.ai_tool[0][0].type === 'ai_tool', n.name + ': Verbindung');
   }
-  assert(Object.keys(WF.server.connections).length === 28, 'Verbindungen');
+  assert(Object.keys(WF.server.connections).length === 31, 'Verbindungen');
   assert(WF.sub.nodes.length === 2, 'Sub-Knoten');
   const t = WF.sub.nodes.find(n => n.type === 'n8n-nodes-base.executeWorkflowTrigger');
   assert(t && t.typeVersion === 1.1 && t.parameters.inputSource === 'passthrough', 'Sub-Trigger');
@@ -124,8 +124,8 @@ test('5. Verdrahtung: Trigger hubspot, 28 Werkzeuge am Trigger, typeVersion 2.2,
   assert(WF.sub.name === 'MCP Sub: HubSpot CRM' && WF.server.name === 'MCP: HubSpot CRM', 'Namen');
 });
 
-test('6. Manifest, Katalog und README: 2.1.0, 28 Werkzeuge, gleiche Namen und Beschreibungen, Zugang hubspot_pat', async () => {
-  assert(MAN.id === 'hubspot' && MAN.version === '2.1.0' && MAN.updated === '2026-12-02', 'Manifest-Kopf');
+test('6. Manifest, Katalog und README: 2.2.0, 31 Werkzeuge, gleiche Namen und Beschreibungen, Zugang hubspot_pat', async () => {
+  assert(MAN.id === 'hubspot' && MAN.version === '2.2.0' && MAN.updated === '2026-12-08', 'Manifest-Kopf');
   const namenM = MAN.tools.map(t => t.name), namenS = WERKZEUGE.map(n => n.name);
   assert(JSON.stringify(namenM) === JSON.stringify(namenS), 'Manifest-Werkzeuge in derselben Reihenfolge');
   for (const t of MAN.tools) assert(t.description === knoten(t.name).parameters.description, 'Manifest-Beschreibung ' + t.name);
@@ -134,13 +134,14 @@ test('6. Manifest, Katalog und README: 2.1.0, 28 Werkzeuge, gleiche Namen und Be
   for (const s of ['crm.objects.contacts.read', 'crm.objects.companies.read', 'crm.objects.deals.read', 'crm.objects.owners.read']) assert(MAN.credentials_required[0].hint.includes(s), 'Scope fehlt im Hinweis: ' + s);
   assert(MAN.notes.some(n => /hubspot_modus/.test(n) && /lesen/.test(n)), 'Notiz Lesemodus');
   assert(MAN.notes.some(n => /2027-03/.test(n) && /v4/.test(n)), 'Notiz v4 bis 2027-03');
-  assert(/\(28 tools\)/.test(MAN.description), 'Beschreibung');
+  assert(/\(31 tools\)/.test(MAN.description) && /segments/.test(MAN.description), 'Beschreibung');
   const e = IDX.templates.filter(t => t.id === 'hubspot');
-  assert(e.length === 1 && e[0].version === '2.1.0' && e[0].description === MAN.description, 'Katalogeintrag');
+  assert(e.length === 1 && e[0].version === '2.2.0' && e[0].description === MAN.description, 'Katalogeintrag');
   assert(MAN.notes.some(n => /hs_pinned_engagement_id/.test(n) && /batch\/read/.test(n)), 'Notiz angepinnte Notizen');
+  assert(MAN.notes.some(n => /crm\.lists\.read/.test(n) && /get_record_segments/.test(n)) && MAN.credentials_required[0].hint.includes('crm.lists.read'), 'Notiz und Hinweis Segmente');
   assert(JSON.stringify(e[0].credentials_required) === JSON.stringify([{ key: 'hubspot_pat', label: MAN.credentials_required[0].label }]), 'Katalog-Zugang');
   const zeilen = README.split(/\r?\n/).filter(z => z.startsWith('| [HubSpot CRM]'));
-  assert(zeilen.length === 1 && /28 tools/.test(zeilen[0]) && /read-only/.test(zeilen[0]), 'README-Zeile');
+  assert(zeilen.length === 1 && /31 tools/.test(zeilen[0]) && /read-only/.test(zeilen[0]) && /segments/.test(zeilen[0]), 'README-Zeile');
 });
 
 test('7. Dateien: kein Gedankenstrich, kein U+FFFD, kein Steuerzeichen; Code reines ASCII; keine toten Ausweichnamen', async () => {
@@ -167,7 +168,11 @@ test('7. Dateien: kein Gedankenstrich, kein U+FFFD, kein Steuerzeichen; Code rei
 
 test('8. gegen 1.0.0 (d0f1f9a): gleiche Kennungen, Positionen, Namen, Trigger, Kanten; jedes alte Feld bleibt', async () => {
   if (!alt) { console.log('     uebersprungen: ' + altGrund); return; }
-  assert(JSON.stringify(WF.server.connections) === JSON.stringify(alt.server.connections), 'Kanten');
+  // Seit 2.2.0 kommen drei Werkzeuge dazu (Segmente); die Kanten der alten bleiben genau so
+  const neu = ['search_segments', 'get_record_segments', 'get_segment_members'];
+  const alteKanten = Object.fromEntries(Object.entries(WF.server.connections).filter(([k]) => !neu.includes(k)));
+  assert(JSON.stringify(alteKanten) === JSON.stringify(alt.server.connections), 'Kanten');
+  assert(neu.every(k => WF.server.connections[k]) && Object.keys(WF.server.connections).slice(-3).join(',') === neu.join(','), 'Kanten der Segmentwerkzeuge');
   assert(JSON.stringify(WF.server.nodes[0]) === JSON.stringify(alt.server.nodes[0]), 'Trigger');
   assert(JSON.stringify(WF.server.settings) === JSON.stringify(alt.server.settings) && WF.server.name === alt.server.name, 'Server-Einstellungen');
   assert(JSON.stringify(WF.sub.settings) === JSON.stringify(alt.sub.settings) && JSON.stringify(WF.sub.connections) === JSON.stringify(alt.sub.connections), 'Sub');
