@@ -120,6 +120,7 @@ Skill catalog for [n8n-claw](https://github.com/freddy-schuetz/n8n-claw) MCP ser
 |-------|-------------|-------------|--------|:------:|
 | Fitness Buddy | Personal coach 'Buddy': logs meals (text/voice/photo with vision), workouts, body data and hydration; tracks calories/macros; generates multi-week training plans using real wger.de exercises; daily/weekly summaries with streak; proactive reminders. Requires the v1.6 fitness schema (run setup.sh --force on n8n-claw) | OpenAI API Key | [@freddy-schuetz](https://github.com/freddy-schuetz) | |
 | [wger Exercises](https://wger.de/) | Open exercise database — 845+ exercises (descriptions, muscles, equipment, images), plus public workout routine templates (Stronglifts 5x5, PPL, etc.). Anonymous read-only API | - | [@freddy-schuetz](https://github.com/freddy-schuetz) | |
+| [Health Vietnam](https://github.com/healthvietnam/healthvietnam.com) | Multilingual medical guides, 11 read-only MCP clinical tools (WHO Asia-Pacific calculators, knowledge graphs), 15 languages (external MCP server, free, no auth) | - | [@pluginmd](https://github.com/pluginmd) | |
 
 ### Knowledge
 

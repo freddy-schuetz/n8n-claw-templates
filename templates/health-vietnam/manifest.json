@@ -1,0 +1,62 @@
+{
+  "id": "health-vietnam",
+  "name": "Health Vietnam Medical MCP",
+  "version": "1.0.0",
+  "updated": "2026-12-18",
+  "type": "bridge",
+  "category": "health",
+  "description": "Evidence-based multilingual medical reference, WHO Asia-Pacific clinical metric calculations (BMI, BMR, eGFR, HOMA-IR, FIB-4, etc.), medical knowledge graphs, and Vietnam healthcare career/salary lookup via Health Vietnam's read-only Remote MCP server (zero auth). Educational reference only — not medical advice; avoid sending personal health identifiers (PHI).",
+  "tools": [
+    {
+      "name": "search_medical_guides",
+      "description": "Search evidence-based medical, wellness, and preventive care guides across 15 languages."
+    },
+    {
+      "name": "get_medical_knowledge_graph",
+      "description": "Retrieve linked medical condition entities, symptoms, diagnostics, and related resources."
+    },
+    {
+      "name": "search_medical_hubs",
+      "description": "Search curated specialty medical hubs and clinical topic collections."
+    },
+    {
+      "name": "list_health_topics",
+      "description": "List available medical specialties, condition categories, and clinical topics."
+    },
+    {
+      "name": "recommend_clinical_tools",
+      "description": "Recommend relevant clinical calculators and screeners from Health Vietnam's catalog for a clinical question."
+    },
+    {
+      "name": "calculate_health_metric",
+      "description": "Compute validated clinical and anthropometric metrics with WHO Asia-Pacific thresholds."
+    },
+    {
+      "name": "get_clinical_methodology",
+      "description": "Fetch peer-reviewed formulas, references, and assumptions behind clinical calculators."
+    },
+    {
+      "name": "get_health_quiz_methodology",
+      "description": "Retrieve clinical screening methodology and scoring bands for health self-assessments."
+    },
+    {
+      "name": "calculate_vn_salary_benefits",
+      "description": "Calculate Vietnam healthcare Gross-to-Net compensation and social insurance benefits."
+    },
+    {
+      "name": "search_healthcare_jobs",
+      "description": "Search verified clinical, medical, nursing, and healthcare roles in Vietnam."
+    },
+    {
+      "name": "get_career_knowledge_graph",
+      "description": "Explore healthcare career paths, specialties, and licensing requirements in Vietnam."
+    }
+  ],
+  "bridge": {
+    "mcp_url": "https://healthvietnam.com/mcp",
+    "auth_type": "none",
+    "auth_token_required": false
+  },
+  "author": "pluginmd",
+  "license": "CC-BY-4.0"
+}
