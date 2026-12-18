@@ -1018,6 +1018,15 @@
       "version": "1.0.0"
     },
     {
+      "id": "health-vietnam",
+      "name": "Health Vietnam Medical MCP",
+      "type": "bridge",
+      "category": "health",
+      "description": "Evidence-based multilingual medical guides, WHO Asia-Pacific clinical metric calculations, and Vietnam healthcare career tools via zero-auth Remote MCP server",
+      "credentials_required": [],
+      "version": "1.0.0"
+    },
+    {
       "id": "apify",
       "name": "Apify Actors",
       "type": "bridge",
